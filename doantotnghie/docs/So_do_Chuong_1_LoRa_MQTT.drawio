@@ -1,0 +1,99 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="LoRa qua UART" name="LoRa qua UART">
+    <mxGraphModel dx="1800" dy="340" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1800" pageHeight="340" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="a" value="ESP32" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#F3F5F6;strokeColor=#243746;strokeWidth=2;fontFamily=Times New Roman;fontSize=46;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="110" width="220" height="110" />
+        </mxCell>
+        <mxCell id="b" value="E32" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#F3F5F6;strokeColor=#243746;strokeWidth=2;fontFamily=Times New Roman;fontSize=46;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="480" y="110" width="220" height="110" />
+        </mxCell>
+        <mxCell id="c" value="E32" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#F3F5F6;strokeColor=#243746;strokeWidth=2;fontFamily=Times New Roman;fontSize=46;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1100" y="110" width="220" height="110" />
+        </mxCell>
+        <mxCell id="d" value="ESP32" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#F3F5F6;strokeColor=#243746;strokeWidth=2;fontFamily=Times New Roman;fontSize=46;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1545" y="110" width="220" height="110" />
+        </mxCell>
+        <mxCell id="e0" style="edgeStyle=none;html=0;strokeColor=#243746;strokeWidth=2;endArrow=block;endFill=1;startArrow=block;startFill=1;" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="255" y="165" />
+            <mxPoint as="targetPoint" x="480" y="165" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e1" style="edgeStyle=none;html=0;strokeColor=#243746;strokeWidth=2;endArrow=block;endFill=1;startArrow=block;startFill=1;" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="700" y="165" />
+            <mxPoint as="targetPoint" x="1100" y="165" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=none;html=0;strokeColor=#243746;strokeWidth=2;endArrow=block;endFill=1;startArrow=block;startFill=1;" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1320" y="165" />
+            <mxPoint as="targetPoint" x="1545" y="165" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t0" value="UART" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=46;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="167" y="75" width="400" height="70" />
+        </mxCell>
+        <mxCell id="t1" value="Sóng vô tuyến LoRa" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=46;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="700" y="75" width="400" height="70" />
+        </mxCell>
+        <mxCell id="t2" value="UART" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=46;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1232" y="75" width="400" height="70" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="Nguyen ly MQTT" name="Nguyen ly MQTT">
+    <mxGraphModel dx="1800" dy="430" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1800" pageHeight="430" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="pub" value="Bên phát&#10;Publisher" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#F3F5F6;strokeColor=#243746;strokeWidth=2;fontFamily=Times New Roman;fontSize=46;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="130" width="340" height="140" />
+        </mxCell>
+        <mxCell id="broker" value="MQTT Broker" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#F3F5F6;strokeColor=#243746;strokeWidth=2;fontFamily=Times New Roman;fontSize=46;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="730" y="130" width="340" height="140" />
+        </mxCell>
+        <mxCell id="sub" value="Bên nhận&#10;Subscriber" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#F3F5F6;strokeColor=#243746;strokeWidth=2;fontFamily=Times New Roman;fontSize=46;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1425" y="130" width="340" height="140" />
+        </mxCell>
+        <mxCell id="e0" style="edgeStyle=none;html=0;strokeColor=#243746;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="375" y="175" />
+            <mxPoint as="targetPoint" x="730" y="175" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e1" style="edgeStyle=none;html=0;strokeColor=#243746;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1070" y="175" />
+            <mxPoint as="targetPoint" x="1425" y="175" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=none;html=0;strokeColor=#243746;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1425" y="230" />
+            <mxPoint as="targetPoint" x="900" y="270" />
+            <Array as="points">
+              <mxPoint x="1245" y="230" />
+              <mxPoint x="1245" y="345" />
+              <mxPoint x="900" y="345" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t0" value="Phát bản tin" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=42;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="352" y="75" width="400" height="70" />
+        </mxCell>
+        <mxCell id="t1" value="Chuyển bản tin" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=42;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1047" y="75" width="400" height="70" />
+        </mxCell>
+        <mxCell id="t2" value="Đăng ký topic" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=42;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="900" y="347" width="400" height="70" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

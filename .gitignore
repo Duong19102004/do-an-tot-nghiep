@@ -1,0 +1,10 @@
+.pio/
+.vscode/
+node_modules/
+doantotnghie/backend/
+*.bin
+*.elf
+.env
+secrets.h
+*serviceAccount*.json
+*firebase-adminsdk*.json

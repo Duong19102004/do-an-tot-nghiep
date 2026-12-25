@@ -1,0 +1,3376 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>IoT Gateway</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --sb: #1a2332;
+      --sb-h: #243044;
+      --ac: #2196f3;
+      --ac2: #00bcd4;
+      --ok: #4caf50;
+      --err: #f44336;
+      --warn: #ff9800;
+      --bg: #f0f2f5;
+      --card: #fff;
+      --bdr: #e0e6ed;
+      --tx: #2c3e50;
+      --tx2: #64748b;
+      --txl: #94a3b8;
+    }
+
+    body {
+      font-family: 'Outfit', 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--tx);
+      min-height: 100vh;
+    }
+
+    /* TOAST */
+    .tc {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      min-width: 260px;
+      max-width: 380px;
+      background: #fff;
+      border-radius: 8px;
+      padding: 12px 16px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, .15);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: sIn .25s ease;
+      border-left: 4px solid;
+    }
+
+    .ts {
+      border-color: var(--ok);
+    }
+
+    .te {
+      border-color: var(--err);
+    }
+
+    .tw {
+      border-color: var(--warn);
+    }
+
+    .ti {
+      border-color: var(--ac);
+    }
+
+    .tc-msg {
+      flex: 1;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .tc-x {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      color: #999;
+      padding: 0 4px;
+    }
+
+    @keyframes sIn {
+      from {
+        transform: translateX(110%);
+        opacity: 0
+      }
+
+      to {
+        transform: translateX(0);
+        opacity: 1
+      }
+    }
+
+    @keyframes sOut {
+      from {
+        transform: translateX(0);
+        opacity: 1
+      }
+
+      to {
+        transform: translateX(110%);
+        opacity: 0
+      }
+    }
+
+    /* LOGIN PAGE REDESIGN */
+    .lp {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 10% 20%, rgba(26, 35, 50, 1) 0%, rgba(16, 22, 32, 1) 90.1%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      overflow: hidden;
+    }
+
+    /* Ambient animated background elements */
+    .lp::before, .lp::after {
+      content: '';
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(33, 150, 243, 0.15), rgba(0, 188, 212, 0.15));
+      filter: blur(80px);
+      z-index: -1;
+      animation: float-bg 12s ease-in-out infinite alternate;
+    }
+
+    .lp::before {
+      top: -100px;
+      left: -100px;
+    }
+
+    .lp::after {
+      bottom: -150px;
+      right: -100px;
+      animation-delay: -6s;
+    }
+
+    @keyframes float-bg {
+      0% { transform: translateY(0) scale(1); }
+      100% { transform: translateY(50px) scale(1.15); }
+    }
+
+    .lb {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 20px;
+      width: 400px;
+      max-width: 92%;
+      padding: 40px 36px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.25);
+      animation: card-appear 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes card-appear {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .ll {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .ll .li-svg {
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, #2196f3, #00bcd4);
+      border-radius: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 20px rgba(33, 150, 243, 0.3);
+      color: #fff;
+    }
+
+    .ll h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1e293b;
+      letter-spacing: -0.5px;
+    }
+
+    .ll p {
+      font-size: 13px;
+      color: #64748b;
+      margin-top: 6px;
+      font-weight: 500;
+    }
+
+    .lf {
+      margin-bottom: 20px;
+    }
+
+    .lf label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+    }
+
+    .lf-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .lf-input-icon {
+      position: absolute;
+      left: 12px;
+      color: #94a3b8;
+      font-size: 16px;
+      pointer-events: none;
+    }
+
+    .lf input {
+      width: 100%;
+      padding: 11px 14px 11px 38px;
+      border: 1.5px solid rgba(226, 232, 240, 0.8);
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #1e293b;
+      outline: none;
+      transition: all 0.25s;
+    }
+
+    .lf input:focus {
+      border-color: var(--ac);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.15);
+    }
+
+    .pw-wrap {
+      display: flex;
+      width: 100%;
+      position: relative;
+    }
+
+    .pw-wrap input {
+      padding-right: 44px;
+    }
+
+    .pw-eye-btn {
+      position: absolute;
+      right: 4px;
+      top: 4px;
+      bottom: 4px;
+      background: transparent;
+      border: none;
+      width: 34px;
+      cursor: pointer;
+      font-size: 16px;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+
+    .pw-eye-btn:hover {
+      background: rgba(0, 0, 0, 0.05);
+      color: #1e293b;
+    }
+
+    .lbtn {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #2196f3, #00bcd4);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(33, 150, 243, 0.35);
+    }
+
+    .lbtn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(33, 150, 243, 0.45);
+    }
+
+    .lbtn:active {
+      transform: translateY(1px);
+    }
+
+    .lerr {
+      color: var(--err);
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 14px;
+      text-align: center;
+      display: none;
+      padding: 8px 12px;
+      background: rgba(244, 67, 54, 0.1);
+      border-radius: 8px;
+      border: 1px solid rgba(244, 67, 54, 0.2);
+    }
+
+    /* LAYOUT */
+    .app {
+      display: none;
+      min-height: 100vh;
+    }
+
+    .sb {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 220px;
+      height: 100vh;
+      background: var(--sb);
+      color: #c8d6e5;
+      overflow-y: auto;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sb-logo {
+      padding: 20px 18px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, .07);
+    }
+
+    .sb-logo .lr {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sb-logo .li {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--ac), var(--ac2));
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .sb-logo .lt {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .sb-logo .ls {
+      font-size: 11px;
+      color: #7a9cc0;
+      margin-top: 1px;
+    }
+
+    .sb-sec {
+      padding: 16px 12px 4px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #4a6080;
+      text-transform: uppercase;
+    }
+
+    .mi {
+      padding: 9px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-radius: 7px;
+      margin: 2px 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #8fafc8;
+      transition: all .18s;
+    }
+
+    .mi:hover {
+      background: var(--sb-h);
+      color: #c8d6e5;
+    }
+
+    .mi.active {
+      background: var(--ac);
+      color: #fff;
+    }
+
+    .mi .ic {
+      font-size: 16px;
+      width: 20px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .sb-ft {
+      margin-top: auto;
+      padding: 14px 12px;
+      border-top: 1px solid rgba(255, 255, 255, .07);
+      font-size: 11px;
+      color: #4a6080;
+    }
+
+    .sb-ft .fr {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 3px;
+    }
+
+    .mc {
+      margin-left: 220px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HEADER */
+    .hd {
+      background: #fff;
+      padding: 0 24px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--bdr);
+      position: sticky;
+      top: 0;
+      z-index: 99;
+    }
+
+    .hd-t {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .hd-r {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hbg {
+      background: #f0f4f8;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--tx2);
+    }
+
+    .hb {
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: opacity .2s;
+    }
+
+    .hb:hover {
+      opacity: .85;
+    }
+
+    .hb-rb {
+      background: #fff3e0;
+      color: #e65100;
+    }
+
+    .hb-lo {
+      background: #ffebee;
+      color: #c62828;
+    }
+
+    /* CONTENT */
+    .ct {
+      padding: 20px 24px;
+      flex: 1;
+    }
+
+    .pg {
+      display: none;
+      animation: fIn .2s ease;
+    }
+
+    .pg.active {
+      display: block;
+    }
+
+    @keyframes fIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .pt {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--bdr);
+    }
+  </style>
+  <style>
+    /* CARD */
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      border: 1px solid var(--bdr);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+
+    .ch {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--bdr);
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--tx2);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fafbfc;
+    }
+
+    .ch .cht {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ch .cht::before {
+      content: '';
+      display: inline-block;
+      width: 3px;
+      height: 14px;
+      background: var(--ac);
+      border-radius: 2px;
+    }
+
+    .cb {
+      padding: 18px;
+    }
+
+    /* STAT GRID */
+    .sg {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+    }
+
+    .si {
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 14px 16px;
+      border: 1px solid var(--bdr);
+    }
+
+    .sl {
+      font-size: 11px;
+      color: var(--txl);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .4px;
+      margin-bottom: 6px;
+    }
+
+    .sv {
+      font-size: 15px;
+      font-weight: 700;
+      word-break: break-all;
+    }
+
+    .bon {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #e8f5e9;
+      color: #2e7d32;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .bon::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      background: var(--ok);
+      border-radius: 50%;
+    }
+
+    .boff {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #ffebee;
+      color: #c62828;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .boff::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      background: var(--err);
+      border-radius: 50%;
+    }
+
+    /* FORM */
+    .fsec {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ac);
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      margin: 18px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--bdr);
+    }
+
+    .fg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .fg1 {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .fg1 label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--tx2);
+    }
+
+    .fg1 input,
+    .fg1 select {
+      padding: 9px 12px;
+      border: 1.5px solid var(--bdr);
+      border-radius: 7px;
+      font-size: 13px;
+      color: var(--tx);
+      background: #fff;
+      outline: none;
+      transition: border-color .2s;
+    }
+
+    .fg1 input:focus,
+    .fg1 select:focus {
+      border-color: var(--ac);
+    }
+
+    .pw {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pw input {
+      flex: 1;
+    }
+
+    .eye {
+      background: #f0f4f8;
+      border: 1.5px solid var(--bdr);
+      border-radius: 7px;
+      padding: 0 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--tx2);
+      transition: background 0.15s;
+    }
+    .eye:hover {
+      background: #e2e8f0;
+      color: var(--tx);
+    }
+
+    .bsave {
+      background: linear-gradient(135deg, var(--ac), var(--ac2));
+      color: #fff;
+      border: none;
+      padding: 11px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 16px;
+      transition: opacity .2s;
+    }
+
+    .bsave:hover {
+      opacity: .9;
+    }
+
+    .bscan {
+      background: #f0f4f8;
+      border: 1.5px solid var(--bdr);
+      color: var(--tx);
+      padding: 8px 16px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .wl {
+      border: 1.5px solid var(--bdr);
+      border-radius: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      margin: 10px 0 16px;
+      display: none;
+    }
+
+    .wi {
+      padding: 10px 14px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--bdr);
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .wi:hover {
+      background: #f0f7ff;
+    }
+
+    .wi:last-child {
+      border-bottom: none;
+    }
+
+    /* TABLE */
+    .tw {
+      overflow-x: auto;
+    }
+
+    .dt {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .dt th {
+      background: #f0f4f8;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--tx2);
+      text-transform: uppercase;
+      letter-spacing: .4px;
+      border-bottom: 2px solid var(--bdr);
+      white-space: nowrap;
+    }
+
+    .dt td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--bdr);
+      vertical-align: middle;
+    }
+
+    .dt tr:last-child td {
+      border-bottom: none;
+    }
+
+    .dt tr:hover td {
+      background: #f8fafc;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .t-tcp {
+      background: #e3f2fd;
+      color: #1565c0;
+    }
+
+    .t-bit {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    .t-num {
+      background: #fff3e0;
+      color: #e65100;
+    }
+
+    .t-flt {
+      background: #e3f2fd;
+      color: #1565c0;
+    }
+
+    .t-on {
+      background: #e8f5e9;
+      color: #2e7d32;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .t-off {
+      background: #ffebee;
+      color: #c62828;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .t-warn {
+      background: #fff3e0;
+      color: #e65100;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .bt {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 5px;
+      font-size: 14px;
+      transition: background .15s;
+    }
+
+    .bt:hover {
+      background: #f0f4f8;
+    }
+
+    .badd {
+      background: var(--ac);
+      color: #fff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .2s;
+    }
+
+    .badd:hover {
+      opacity: .88;
+    }
+
+    .bref {
+      background: #f0f4f8;
+      border: 1.5px solid var(--bdr);
+      color: var(--tx2);
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* LIVE */
+    .lv {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      min-width: 52px;
+      justify-content: center;
+    }
+
+    .lv-ok {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    .lv-no {
+      background: #f5f5f5;
+      color: #9e9e9e;
+    }
+
+    /* MODAL */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .45);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .mc2 {
+      background: #fff;
+      border-radius: 12px;
+      width: 560px;
+      max-width: 94%;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
+    }
+
+    .mh {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--bdr);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(135deg, var(--ac), var(--ac2));
+      border-radius: 12px 12px 0 0;
+    }
+
+    .mh h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .mx {
+      background: rgba(255, 255, 255, .2);
+      border: none;
+      color: #fff;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mx:hover {
+      background: rgba(255, 255, 255, .35);
+    }
+
+    .mb {
+      padding: 20px;
+    }
+
+    .mf {
+      padding: 14px 20px;
+      border-top: 1px solid var(--bdr);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      background: #fafbfc;
+      border-radius: 0 0 12px 12px;
+    }
+
+    .bcnl {
+      background: #f0f4f8;
+      border: 1.5px solid var(--bdr);
+      color: var(--tx2);
+      padding: 9px 20px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .bpri {
+      background: linear-gradient(135deg, var(--ac), var(--ac2));
+      color: #fff;
+      border: none;
+      padding: 9px 22px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* TOGGLE */
+    .tw2 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 6px 0;
+    }
+
+    .tg {
+      position: relative;
+      width: 42px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .tg input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .tgs {
+      position: absolute;
+      inset: 0;
+      background: #ccc;
+      border-radius: 22px;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .tgs::before {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: .2s;
+    }
+
+    .tg input:checked+.tgs {
+      background: var(--ac);
+    }
+
+    .tg input:checked+.tgs::before {
+      transform: translateX(20px);
+    }
+
+    .tgl {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid var(--bdr);
+      margin: 16px 0;
+    }
+
+    /* SCHEDULE CARD DESIGN */
+    .sched-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+      margin-top: 10px;
+    }
+
+    .sched-card {
+      background: var(--card);
+      border-radius: 12px;
+      border: 1px solid var(--bdr);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .sched-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+      border-color: rgba(33, 150, 243, 0.3);
+    }
+
+    .sched-header {
+      padding: 14px 16px;
+      border-bottom: 1px dashed var(--bdr);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fafbfc;
+    }
+
+    .sched-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--tx);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sched-actions-btns {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .sched-body {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sched-time-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      background: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--bdr);
+    }
+
+    .sched-time-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sched-time-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--txl);
+    }
+
+    .sched-time-value {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--tx);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .sched-time-value.on {
+      color: var(--ok);
+    }
+
+    .sched-time-value.off {
+      color: var(--tx2);
+    }
+
+    .sched-divider {
+      width: 1px;
+      height: 24px;
+      background: var(--bdr);
+    }
+
+    .sched-days {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .sched-day-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: var(--tx2);
+      border: 1px solid transparent;
+    }
+
+    .sched-day-pill.active {
+      background: #e0f2fe;
+      color: #0284c7;
+      border-color: #bae6fd;
+      font-weight: 700;
+    }
+
+    .sched-action-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+    }
+
+    .sched-action-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--bdr);
+    }
+
+    .sched-action-device {
+      font-weight: 600;
+      color: var(--tx2);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .sched-action-value {
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+
+    .sched-action-val-on {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    .sched-action-val-off {
+      background: #ffebee;
+      color: #c62828;
+    }
+
+    .sched-action-val-num {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    /* Toggle switches in card */
+    .switch-btn {
+      position: relative;
+      display: inline-block;
+      width: 36px;
+      height: 20px;
+    }
+
+    .switch-btn input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #cbd5e1;
+      transition: .3s;
+      border-radius: 20px;
+    }
+
+    .switch-slider:before {
+      position: absolute;
+      content: "";
+      height: 14px;
+      width: 14px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .switch-slider {
+      background-color: var(--ok);
+    }
+
+    input:checked + .switch-slider:before {
+      transform: translateX(16px);
+    }
+
+    /* Modal Styling Adjustments */
+    .day-selector-btn {
+      border: 1.5px solid var(--bdr);
+      background: #fff;
+      color: var(--tx2);
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .day-selector-btn.selected {
+      background: var(--ac);
+      color: #fff;
+      border-color: var(--ac);
+    }
+  </style>
+</head>
+
+<body>
+  <div id="tc" class="tc"></div>
+  <!-- LOGIN -->
+  <div id="lp" class="lp">
+    <div class="lb">
+      <div class="ll">
+        <div class="li-svg">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+            <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+            <line x1="6" y1="6" x2="6.01" y2="6"></line>
+            <line x1="6" y1="18" x2="6.01" y2="18"></line>
+            <line x1="20" y1="6" x2="20.01" y2="6"></line>
+            <line x1="20" y1="18" x2="20.01" y2="18"></line>
+          </svg>
+        </div>
+        <h1>IoT Gateway</h1>
+        <p>Hệ thống giám sát và quản lý cổng kết nối</p>
+      </div>
+      <div class="lf">
+        <label>Tài khoản</label>
+        <div class="lf-input-wrap">
+          <svg class="lf-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          <input type="text" id="lu" placeholder="Nhập tên đăng nhập" autocomplete="username" />
+        </div>
+      </div>
+      <div class="lf">
+        <label>Mật khẩu</label>
+        <div class="lf-input-wrap">
+          <svg class="lf-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          <div class="pw-wrap">
+            <input type="password" id="lpw" placeholder="Nhập mật khẩu" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()" />
+            <button class="pw-eye-btn" id="eyeBtn" onclick="tp('lpw')">
+              <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <button class="lbtn" onclick="doLogin()">Đăng nhập</button>
+      <div id="le" class="lerr"></div>
+    </div>
+  </div>
+  <!-- APP -->
+  <div id="app" class="app">
+    <div class="sb">
+      <div class="sb-logo">
+        <div class="lr" style="align-items: center; gap: 10px;">
+          <div style="background: none; box-shadow: none; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00bcd4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+              <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+              <line x1="6" y1="6" x2="6.01" y2="6"></line>
+              <line x1="6" y1="18" x2="6.01" y2="18"></line>
+            </svg>
+          </div>
+          <div>
+            <div class="lt" style="font-family: 'Outfit', sans-serif; font-size: 16px; font-weight: 700; color: #fff; line-height: 1;">IoT Gateway</div>
+          </div>
+        </div>
+      </div>
+      <div class="sb-sec">Overview</div>
+      <div class="mi active" data-page="dashboard"><span class="ic">📊</span>Dashboard</div>
+      <div class="sb-sec">Configuration</div>
+      <div class="mi" data-page="network"><span class="ic">🌐</span>Network</div>
+      <div class="mi" data-page="mqtt"><span class="ic">📡</span>Edge Gateway</div>
+      <div class="mi" data-page="edge"><span class="ic">⚙️</span>Edge Computing</div>
+      <div class="mi" data-page="schedule"><span class="ic">⏰</span>Schedule</div>
+      <div class="sb-sec">Administration</div>
+      <div class="mi" data-page="system"><span class="ic">💻</span>System</div>
+      <div class="sb-ft">
+        <div class="fr"><span>IP:</span><span id="sfIp">--</span></div>
+        <div class="fr"><span>Heap:</span><span id="sfHeap">--</span></div>
+      </div>
+    </div>
+    <div class="mc">
+      <div class="hd">
+        <div class="hd-t" id="hdT">Dashboard</div>
+        <div class="hd-r">
+          <span class="hbg" id="hdIp">IP: --</span>
+          <span class="hbg" id="hdHp">Heap: --</span>
+          <button class="hb hb-rb" onclick="rebootDevice()">↺ Reboot</button>
+          <button class="hb hb-lo" onclick="doLogout()">⏻ Logout</button>
+        </div>
+      </div>
+      <div class="ct">
+        <!-- DASHBOARD -->
+        <div id="pageDashboard" class="pg active">
+          <div class="pt">Dashboard</div>
+          <div class="card">
+            <div class="ch"><span class="cht">WiFi Station (STA)</span></div>
+            <div class="cb">
+              <div class="sg">
+                <div class="si">
+                  <div class="sl">Status</div>
+                  <div class="sv" id="wSt">--</div>
+                </div>
+                <div class="si">
+                  <div class="sl">SSID</div>
+                  <div class="sv" id="wSsid">--</div>
+                </div>
+                <div class="si">
+                  <div class="sl">IP Address</div>
+                  <div class="sv" id="wIp">--</div>
+                </div>
+                <div class="si">
+                  <div class="sl">Gateway</div>
+                  <div class="sv" id="wGw">--</div>
+                </div>
+                <div class="si">
+                  <div class="sl">RSSI</div>
+                  <div class="sv" id="wRssi">--</div>
+                </div>
+                <div class="si">
+                  <div class="sl">MAC Address</div>
+                  <div class="sv" id="wMac">--</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ch"><span class="cht">Access Point (AP)</span></div>
+            <div class="cb">
+              <div class="sg">
+                <div class="si">
+                  <div class="sl">SSID</div>
+                  <div class="sv" id="apSsid">--</div>
+                </div>
+                <div class="si">
+                  <div class="sl">IP Address</div>
+                  <div class="sv" id="apIp">--</div>
+                </div>
+                <div class="si">
+                  <div class="sl">Clients</div>
+                  <div class="sv" id="apCl">--</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ch"><span class="cht">MQTT Broker</span></div>
+            <div class="cb">
+              <div class="sg">
+                <div class="si">
+                  <div class="sl">Status</div>
+                  <div class="sv" id="mSt">--</div>
+                </div>
+                <div class="si">
+                  <div class="sl">Broker</div>
+                  <div class="sv" id="mBk">--</div>
+                </div>
+                <div class="si">
+                  <div class="sl">Port</div>
+                  <div class="sv" id="mPt">--</div>
+                </div>
+                <div class="si">
+                  <div class="sl">Client ID</div>
+                  <div class="sv" id="mCid">--</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ch"><span class="cht">System</span></div>
+            <div class="cb">
+              <div class="sg">
+                <div class="si">
+                  <div class="sl" style="display:flex;justify-content:space-between;align-items:center;">
+                    <span>🕐 Real Time (RTC)</span>
+                    <button class="bref" style="font-size:10px;padding:2px 6px;" title="Đồng bộ giờ từ điện thoại/máy tính vào DS3231" onclick="syncDeviceTimeToRtc(true)">🕒 Đồng bộ</button>
+                  </div>
+                  <div class="sv" id="dashRtc" style="font-variant-numeric:tabular-nums;font-weight:600;color:var(--ac);cursor:pointer;" title="Bấm để đồng bộ giờ từ thiết bị" onclick="syncDeviceTimeToRtc(true)">--</div>
+                </div>
+                <div class="si">
+                  <div class="sl">Free Heap (RAM)</div>
+                  <div class="sv" id="sHeap">--</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ch"><span class="cht">Slave Status</span><button class="bref"
+                style="font-size:11px;padding:4px 10px;" onclick="loadDashSlaves()">↺</button></div>
+            <div class="cb" style="padding:0;">
+              <div class="tw">
+                <table class="dt" id="dashSlvTbl">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Name</th>
+                      <th>Protocol</th>
+                      <th>Port1 (IP)</th>
+                      <th>Port2 (Port)</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashSlvBody">
+                    <tr>
+                      <td colspan="6" style="text-align:center;padding:16px;color:var(--txl);">Loading...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- NETWORK -->
+        <div id="pageNetwork" class="pg">
+          <div class="pt">Network</div>
+          <div class="card">
+            <div class="ch"><span class="cht">WiFi Station</span></div>
+            <div class="cb">
+              <div class="fg1" style="margin-bottom:12px;"><label>Scan Networks</label>
+                <div><button class="bscan" onclick="scanWiFi()">🔍 Scan WiFi</button></div>
+              </div>
+              <div id="wifiList" class="wl"></div>
+              <div class="fg">
+                <div class="fg1"><label>SSID</label><input type="text" id="nSsid" placeholder="WiFi name" /></div>
+                <div class="fg1"><label>Password</label>
+                  <div class="pw"><input type="password" id="nPw" placeholder="Password" /><button class="eye"
+                      onclick="tp('nPw')">👁</button></div>
+                </div>
+              </div>
+              <button class="bsave" onclick="saveWifi()">Save WiFi Config</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ch"><span class="cht">Access Point</span></div>
+            <div class="cb">
+              <div class="fg">
+                <div class="fg1"><label>AP SSID</label><input type="text" id="aSsid" placeholder="AP name" /></div>
+                <div class="fg1"><label>AP Password</label>
+                  <div class="pw"><input type="password" id="aPw" placeholder="Min 8 chars" /><button class="eye"
+                      onclick="tp('aPw')">👁</button></div>
+                </div>
+                <div class="fg1"><label>AP IP Address</label><input type="text" id="aIp" placeholder="192.168.4.1" />
+                </div>
+              </div>
+              <button class="bsave" onclick="saveAp()">Save AP Config</button>
+            </div>
+          </div>
+        </div>
+        <!-- MQTT / EDGE GATEWAY -->
+        <div id="pageMqtt" class="pg">
+          <div class="pt">Edge Gateway</div>
+          <div style="display:flex;gap:4px;margin-bottom:16px;border-bottom:2px solid var(--bdr);">
+            <div class="gw-tab active" data-tab="mqtt" onclick="switchGwTab('mqtt')"
+              style="padding:8px 18px;cursor:pointer;font-size:13px;font-weight:600;border-radius:6px 6px 0 0;background:var(--ac);color:#fff;">
+              MQTT</div>
+            <div class="gw-tab" data-tab="reporting" onclick="switchGwTab('reporting')"
+              style="padding:8px 18px;cursor:pointer;font-size:13px;font-weight:600;border-radius:6px 6px 0 0;background:#f0f4f8;color:var(--tx2);">
+              Reporting</div>
+            <div class="gw-tab" data-tab="linkage" onclick="switchGwTab('linkage')"
+              style="padding:8px 18px;cursor:pointer;font-size:13px;font-weight:600;border-radius:6px 6px 0 0;background:#f0f4f8;color:var(--tx2);">
+              Linkage Control</div>
+          </div>
+          <!-- Tab: MQTT -->
+          <div id="gwTabMqtt">
+            <div class="card">
+              <div class="ch"><span class="cht">Connection</span></div>
+              <div class="cb">
+                <div class="tw2" style="margin-bottom:14px;">
+                  <label class="tg"><input type="checkbox" id="mEn" onchange="tMqttEn()" /><span
+                      class="tgs"></span></label>
+                  <span class="tgl">Enable MQTT</span>
+                </div>
+                <div class="fg">
+                  <div class="fg1"><label>Host / Broker</label><input type="text" id="mBkI"
+                      placeholder="broker.example.com" /></div>
+                  <div class="fg1"><label>Port</label><input type="number" id="mPtI" placeholder="1883" /></div>
+                  <div class="fg1"><label>Client ID</label><input type="text" id="mCidI" placeholder="esp32_gw_01" />
+                  </div>
+                  <div class="fg1"><label>Keepalive (s)</label><input type="number" id="mKa" value="60" /></div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="ch"><span class="cht">Authentication &amp; Security</span></div>
+              <div class="cb">
+                <div class="tw2" style="margin-bottom:14px;">
+                  <label class="tg"><input type="checkbox" id="mAuth" onchange="tAuth()" /><span
+                      class="tgs"></span></label>
+                  <span class="tgl">Use Authentication</span>
+                </div>
+                <div id="authF" style="display:none;">
+                  <div class="fg">
+                    <div class="fg1"><label>Username</label><input type="text" id="mUser" /></div>
+                    <div class="fg1"><label>Password</label>
+                      <div class="pw"><input type="password" id="mPass" /><button class="eye"
+                          onclick="tp('mPass')">👁</button></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="fsec">TLS / SSL</div>
+                <div style="display:flex;gap:20px;margin-bottom:12px;">
+                  <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;"><input
+                      type="radio" name="bt" value="free" onchange="tBt()" /> Plain TCP (1883)</label>
+                  <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;"><input
+                      type="radio" name="bt" value="tls" onchange="tBt()" /> TLS/SSL (8883)</label>
+                </div>
+                <div id="certF" style="display:none;">
+                  <div class="fg1">
+                    <label>CA Certificate (.crt / .pem)</label>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px;">
+                      <input type="file" id="certFile" accept=".crt,.pem" style="font-size:12px;" />
+                      <button class="bscan" onclick="uploadCert()">📤 Upload</button>
+                      <button id="delCertBtn" class="bscan" style="display:none;color:var(--err);"
+                        onclick="deleteCert()">🗑 Delete</button>
+                    </div>
+                    <div id="certSt" style="font-size:12px;color:var(--tx2);margin-top:6px;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="ch"><span class="cht">Topics</span></div>
+              <div class="cb">
+                <div class="fg">
+                  <div class="fg1"><label>Publish Topic</label><input type="text" id="mPub" placeholder="modbus/data" />
+                  </div>
+                  <div class="fg1"><label>Subscribe Topic</label><input type="text" id="mSub"
+                      placeholder="modbus/write" /></div>
+                </div>
+              </div>
+            </div>
+            <button class="bsave" onclick="saveMqtt()">Save MQTT Config</button>
+          </div><!-- /gwTabMqtt -->
+          <!-- Tab: Reporting -->
+          <div id="gwTabReporting" style="display:none;">
+            <div class="card">
+              <div class="ch"><span class="cht">Periodic Report</span></div>
+              <div class="cb">
+                <div class="fg">
+                  <div class="fg1"><label>Publish Interval (ms)</label><input type="number" id="rptInterval"
+                      value="2000" min="500" max="60000" placeholder="2000" /></div>
+                </div>
+                <p style="font-size:12px;color:var(--tx2);margin-top:8px;">Publish all node values every interval. Min
+                  500ms, Max 60000ms.</p>
+                <button class="bsave" style="margin-top:12px;" onclick="saveReporting()">Save</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="ch">
+                <span class="cht">Deadband Config (On-Change Filter)</span>
+                <button class="bref" style="font-size:11px;padding:4px 10px;" onclick="loadReporting()">↺
+                  Refresh</button>
+              </div>
+              <div class="cb" style="padding:0 0 8px 0;">
+                <p style="font-size:12px;color:var(--tx2);padding:10px 18px 4px;">
+                  Deadband lọc nhiễu: chỉ cập nhật giá trị publish khi |new − last| ≥ deadband.<br>
+                  BIT/Coil không cần deadband (luôn publish khi thay đổi). Deadband = 0 → publish mọi giá trị.
+                </p>
+                <div class="tw">
+                  <table class="dt" id="rptNodeTbl">
+                    <thead>
+                      <tr>
+                        <th>Slave</th>
+                        <th>Node</th>
+                        <th>Type</th>
+                        <th>Deadband</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rptNodeBody">
+                      <tr>
+                        <td colspan="5" style="text-align:center;padding:16px;color:var(--txl);">Loading...</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div><!-- /gwTabReporting -->
+          <!-- Tab: Linkage Control -->
+          <div id="gwTabLinkage" style="display:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <button class="badd" onclick="lnkAddRule()">+ Add Rule</button>
+              <button class="bsave" style="margin:0;" onclick="lnkSave()">Save Linkage</button>
+            </div>
+            <div id="lnkRules"></div>
+          </div><!-- /gwTabLinkage -->
+        </div>
+        <!-- EDGE COMPUTING -->
+        <div id="pageEdge" class="pg">
+          <div class="pt">Edge Computing</div>
+          <div class="card">
+            <div class="ch">
+              <span class="cht">Slave / Port List</span>
+              <div style="display:flex;gap:8px;">
+                <button class="bref" onclick="loadSlaves()">↺ Refresh</button>
+                <button class="badd" onclick="showAddSlave()">+ Add Slave</button>
+              </div>
+            </div>
+            <div class="cb" style="padding:0;">
+              <div class="tw">
+                <table class="dt" id="slvTbl">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Name</th>
+                      <th>Protocol</th>
+                      <th>Description</th>
+                      <th>Slave ID</th>
+                      <th>Baudrate</th>
+                      <th>Config</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="slvBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="card" id="nodeCard" style="display:none;">
+            <div class="ch">
+              <span class="cht">Nodes — <span id="curSlvName" style="color:var(--ac);font-weight:700;"></span></span>
+              <div style="display:flex;gap:8px;">
+                <button class="badd" onclick="showAddNode()">+ Add Node</button>
+                <button class="bref" onclick="closeNodes()">✕ Close</button>
+              </div>
+            </div>
+            <div class="cb" style="padding:0;">
+              <div class="tw">
+                <table class="dt" id="nodeTbl">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Name</th>
+                      <th>Description</th>
+                      <th>FC</th>
+                      <th>Register</th>
+                      <th>Type</th>
+                      <th>Count</th>
+                      <th>Access</th>
+                      <th>Read Formula</th>
+                      <th>Write Formula</th>
+                      <th>Live Value</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="nodeBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- SCHEDULE -->
+        <div id="pageSchedule" class="pg">
+          <div class="pt">Schedule (Đặt lịch thiết bị)</div>
+          
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <div style="color:var(--tx2); font-size:13px; font-weight: 500;">Tự động hóa thiết bị theo thời gian thực (RTC)</div>
+            <div style="display:flex; gap:8px;">
+              <button class="bref" onclick="loadSchedules()">↺ Làm mới</button>
+              <button class="badd" onclick="showAddSchedule()">+ Thêm lịch hẹn</button>
+            </div>
+          </div>
+
+          <div id="schedGrid" class="sched-grid">
+            <!-- Dynamic cards will be rendered here -->
+          </div>
+        </div>
+        <!-- SCHEDULE MODAL -->
+        <div id="schedModal" class="modal">
+          <div class="mc2" style="width:600px;">
+            <div class="mh">
+              <h3 id="schedModalTitle">Thêm lịch hẹn</h3>
+              <button class="mx" onclick="closeSchedModal()">✕</button>
+            </div>
+            <div class="mb">
+              <div class="fg" style="margin-bottom: 14px;">
+                <div class="fg1">
+                  <label>Tên lịch hẹn *</label>
+                  <input type="text" id="schName" placeholder="Ví dụ: Bật đèn sân vườn" />
+                </div>
+                <div class="fg1">
+                  <label>Trạng thái</label>
+                  <select id="schEnable">
+                    <option value="1">Kích hoạt</option>
+                    <option value="0">Vô hiệu hóa</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="fg1" style="margin-bottom: 14px;">
+                <label>Các ngày trong tuần</label>
+                <div id="schDays" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+                  <span class="day-selector-btn selected" data-day="1" onclick="toggleDayBtn(this)">T2</span>
+                  <span class="day-selector-btn selected" data-day="2" onclick="toggleDayBtn(this)">T3</span>
+                  <span class="day-selector-btn selected" data-day="3" onclick="toggleDayBtn(this)">T4</span>
+                  <span class="day-selector-btn selected" data-day="4" onclick="toggleDayBtn(this)">T5</span>
+                  <span class="day-selector-btn selected" data-day="5" onclick="toggleDayBtn(this)">T6</span>
+                  <span class="day-selector-btn selected" data-day="6" onclick="toggleDayBtn(this)">T7</span>
+                  <span class="day-selector-btn selected" data-day="7" onclick="toggleDayBtn(this)">CN</span>
+                </div>
+              </div>
+
+              <div class="fg" style="margin-bottom: 14px;">
+                <div class="fg1">
+                  <label>Giờ BẬT (ON Time) *</label>
+                  <input type="time" id="schOnTime" value="06:00" />
+                </div>
+                <div class="fg1">
+                  <label>Giờ TẮT (OFF Time) *</label>
+                  <input type="time" id="schOffTime" value="" />
+                </div>
+              </div>
+
+              <div class="fg1">
+                <label style="font-weight:700; margin-bottom:6px; color:var(--tx2);">Hành động điều khiển (Actions)</label>
+                <div id="schActions" style="display:flex; flex-direction:column; gap:8px;"></div>
+                <div style="margin-top:8px;">
+                  <button class="bref" style="padding:6px 12px; font-size:12px; border:1px dashed var(--ac); color:var(--ac); background:#f0f7ff;" onclick="addSchedAction()">+ Thêm hành động</button>
+                </div>
+              </div>
+            </div>
+            <div class="mf">
+              <button class="bcnl" onclick="closeSchedModal()">Hủy bỏ</button>
+              <button class="bpri" onclick="saveSchedule()">Lưu cấu hình</button>
+            </div>
+          </div>
+        </div>
+        <!-- SYSTEM -->
+        <div id="pageSystem" class="pg">
+          <div class="pt">System</div>
+          <div class="card">
+            <div class="ch"><span class="cht">System Information</span></div>
+            <div class="cb">
+              <div class="sg">
+                <div class="si">
+                  <div class="sl">Real Time (RTC)</div>
+                  <div class="sv" id="sysTime">--</div>
+                </div>
+                <div class="si">
+                  <div class="sl">Free Heap (RAM)</div>
+                  <div class="sv" id="sysHp">--</div>
+                </div>
+                <div class="si">
+                  <div class="sl">WiFi IP</div>
+                  <div class="sv" id="sysWIp">--</div>
+                </div>
+                <div class="si">
+                  <div class="sl">AP IP</div>
+                  <div class="sv" id="sysAIp">--</div>
+                </div>
+                <div class="si">
+                  <div class="sl">MQTT</div>
+                  <div class="sv" id="sysMq">--</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ch"><span class="cht">Actions</span></div>
+            <div class="cb">
+              <button class="bsave" style="margin-top:0;" onclick="rebootDevice()">↺ Reboot Device</button>
+            </div>
+          </div>
+        </div>
+      </div><!-- /ct -->
+    </div><!-- /mc -->
+  </div><!-- /app -->
+  <!-- MODAL SLAVE -->
+  <div id="slvModal" class="modal">
+    <div class="mc2">
+      <div class="mh">
+        <h3 id="slvMT">Add Slave</h3><button class="mx" onclick="closeSlvModal()">✕</button>
+      </div>
+      <div class="mb">
+        <div class="fg">
+          <div class="fg1"><label>Name *</label><input type="text" id="sName" placeholder="Slave_RTU_01" /></div>
+          <div class="fg1"><label>Description</label><input type="text" id="sDesc" placeholder="Description" /></div>
+        </div>
+        <div class="fsec">Connection</div>
+        <div class="fg">
+          <div class="fg1"><label>Protocol</label><select id="sProt">
+              <option value="MB_RTU">MB_RTU</option>
+            </select></div>
+          <div class="fg1"><label>Enable</label><select id="sEn">
+              <option value="1">Enable</option>
+              <option value="0">Disable</option>
+            </select></div>
+          <div class="fg1"><label>Slave ID</label><input type="number" id="sSid" value="1" min="1" max="247" /></div>
+          <div class="fg1"><label>Baudrate</label><select id="sBaud">
+              <option value="1200">1200</option>
+              <option value="2400">2400</option>
+              <option value="4800">4800</option>
+              <option value="9600" selected>9600</option>
+              <option value="19200">19200</option>
+              <option value="38400">38400</option>
+              <option value="57600">57600</option>
+              <option value="115200">115200</option>
+            </select></div>
+          <div class="fg1"><label>Data/Parity/Stop</label><select id="sConf">
+              <option value="8N1" selected>8N1</option>
+              <option value="8E1">8E1</option>
+              <option value="8O1">8O1</option>
+            </select></div>
+        </div>
+      </div>
+      <div class="mf"><button class="bcnl" onclick="closeSlvModal()">Cancel</button><button class="bpri"
+          onclick="saveSlave()">Save Slave</button></div>
+    </div>
+  </div>
+  <!-- MODAL NODE -->
+  <div id="nodeModal" class="modal">
+    <div class="mc2">
+      <div class="mh">
+        <h3 id="nodeMT">Add Node</h3><button class="mx" onclick="closeNodeModal()">✕</button>
+      </div>
+      <div class="mb">
+        <div class="fg">
+          <div class="fg1"><label>Name (variable name) *</label><input type="text" id="nName"
+              placeholder="temperature_1" /></div>
+          <div class="fg1"><label>Description</label><input type="text" id="nDesc" placeholder="Description" /></div>
+        </div>
+        <div class="fsec">Modbus Address</div>
+        <div class="fg">
+          <div class="fg1"><label>Function Code (addr1)</label>
+            <select id="nFc">
+              <option value="1">FC1 — Read Coils</option>
+              <option value="2">FC2 — Read Discrete Inputs</option>
+              <option value="3" selected>FC3 — Read Holding Registers</option>
+              <option value="4">FC4 — Read Input Registers</option>
+            </select>
+          </div>
+          <div class="fg1"><label>Register Address (addr2)</label><input type="number" id="nAddr" value="0" /></div>
+          <div class="fg1"><label>Data Type</label>
+            <select id="nType">
+              <option value="0">BIT</option>
+              <option value="2">UINT16</option>
+              <option value="1">INT16</option>
+              <option value="3">FLOAT ABCD</option>
+              <option value="4">FLOAT BADC</option>
+              <option value="5">FLOAT CDAB</option>
+              <option value="6">FLOAT DCBA</option>
+              <option value="7">LONG ABCD (I32)</option>
+              <option value="8">LONG BADC</option>
+              <option value="9">LONG CDAB</option>
+              <option value="10">LONG DCBA</option>
+              <option value="11">TEXT</option>
+            </select>
+          </div>
+          <div class="fg1"><label>Register Count (addr4)</label><input type="number" id="nCnt" value="1" /></div>
+          <div class="fg1"><label>Bit Position (addr3)</label><input type="number" id="nBit" value="0"
+              placeholder="BIT type only" /></div>
+          <div class="fg1"><label>Decimal Places</label><input type="number" id="nDeci" value="0" /></div>
+          <div class="fg1"><label>Access</label><select id="nRw">
+              <option value="0">Read Only</option>
+              <option value="1">Read / Write</option>
+            </select></div>
+        </div>
+        <div class="fsec">Formula</div>
+        <div class="fg">
+          <div class="fg1"><label>Read Formula (raw → value)</label><input type="text" id="nForm"
+              placeholder="x * 0.1" /></div>
+          <div class="fg1"><label>Write Formula (value → raw)</label><input type="text" id="nInForm"
+              placeholder="x * 10" /></div>
+        </div>
+      </div>
+      <div class="mf"><button class="bcnl" onclick="closeNodeModal()">Cancel</button><button class="bpri"
+          onclick="saveNode()">Save Node</button></div>
+    </div>
+  </div>
+  <script>
+    'use strict';
+    let _auth = null, _uiT = null, _lvT = null, _curSlv = null, _edSlv = null, _edNode = null, _tc = 0, _tt = {}, _edgeT = null;
+    const TN = ['BIT', 'INT16', 'UINT16', 'FLOAT ABCD', 'FLOAT BADC', 'FLOAT CDAB', 'FLOAT DCBA', 'LONG ABCD', 'LONG BADC', 'LONG CDAB', 'LONG DCBA', 'TEXT'];
+    const TG = ['t-bit', 't-num', 't-num', 't-flt', 't-flt', 't-flt', 't-flt', 't-flt', 't-flt', 't-flt', 't-flt', ''];
+    // ── TOAST ──────────────────────────────────────────────────────────────────
+    function toast(msg, type = 'info', dur = 4000) {
+      const c = document.getElementById('tc'), id = 't' + (++_tc), el = document.createElement('div');
+      el.className = `toast t${type[0]}`; el.id = id;
+      const ic = { s: '✅', e: '❌', w: '⚠️', i: 'ℹ️' }[type[0]] || 'ℹ️';
+      el.innerHTML = `<div class="tc-msg">${ic} ${msg}</div><button class="tc-x" onclick="closeT('${id}')">✕</button>`;
+      c.appendChild(el); _tt[id] = setTimeout(() => closeT(id), dur);
+    }
+    function closeT(id) { const el = document.getElementById(id); if (!el) return; if (_tt[id]) clearTimeout(_tt[id]); el.style.animation = 'sOut .25s ease'; setTimeout(() => el.parentNode && el.remove(), 250); }
+    // ── AUTH ───────────────────────────────────────────────────────────────────
+    const AUTH_TIMEOUT_MS = 24 * 60 * 60 * 1000; // 24 giờ tự động nhớ đăng nhập
+
+    window.onload = async () => {
+      document.getElementById('lu').value = '';
+      document.getElementById('lpw').value = '';
+      
+      // Kiểm tra xem đã có session cũ chưa hết hạn không
+      const savedAuth = localStorage.getItem('gw_auth');
+      const savedTime = localStorage.getItem('gw_auth_time');
+      if (savedAuth && savedTime) {
+        const elapsed = Date.now() - parseInt(savedTime);
+        if (elapsed < AUTH_TIMEOUT_MS) {
+          // Token cũ còn hạn -> Tự động đăng nhập
+          _auth = savedAuth;
+          // Cập nhật lại thời gian hoạt động mới nhất
+          localStorage.setItem('gw_auth_time', Date.now().toString());
+          showApp();
+          return;
+        }
+      }
+      
+      // Nếu không có hoặc đã hết hạn -> Bắt đăng nhập lại
+      doLogout();
+    };
+
+    async function doLogin() {
+      const u = document.getElementById('lu').value, p = document.getElementById('lpw').value;
+      if (!u || !p) { toast('Enter username and password', 'error'); return; }
+      const a = btoa(u + ':' + p);
+      try {
+        const r = await fetch('/api/auth', { method: 'POST', headers: { Authorization: 'Basic ' + a } });
+        if (r.ok) {
+          _auth = a;
+          // Lưu vào localStorage
+          localStorage.setItem('gw_auth', a);
+          localStorage.setItem('gw_auth_time', Date.now().toString());
+          showApp();
+          toast('Login successful', 'success', 2500);
+        }
+        else { const e = document.getElementById('le'); e.style.display = 'block'; e.innerText = 'Invalid credentials'; }
+      } catch { toast('Connection error', 'error'); }
+    }
+
+    function showApp() {
+      document.getElementById('lp').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      loadDash();
+      setTimeout(() => loadNet(), 500);
+      setTimeout(() => loadMqttCfg(), 1000);
+      setTimeout(() => loadSlaves(), 1500);
+      _uiT = setInterval(loadDash, 5000);
+      startRtcClock();
+    }
+
+    function doLogout() {
+      _auth = null;
+      localStorage.removeItem('gw_auth');
+      localStorage.removeItem('gw_auth_time');
+      if (_uiT) clearInterval(_uiT);
+      stopLv();
+      stopRtcClock();
+      stopEdgePoll();
+      document.getElementById('app').style.display = 'none';
+      document.getElementById('lp').style.display = 'flex';
+      document.getElementById('le').style.display = 'none';
+    }
+    function startEdgePoll() { stopEdgePoll(); _edgeT = setInterval(loadSlaves, 5000); }
+    function stopEdgePoll() { if (_edgeT) { clearInterval(_edgeT); _edgeT = null; } }
+    const ah = () => ({ Authorization: 'Basic ' + _auth });
+    // ── MENU ───────────────────────────────────────────────────────────────────
+    document.querySelectorAll('.mi').forEach(el => {
+      el.addEventListener('click', function () {
+        document.querySelectorAll('.mi').forEach(m => m.classList.remove('active'));
+        this.classList.add('active');
+        document.querySelectorAll('.pg').forEach(p => p.classList.remove('active'));
+        const pg = this.dataset.page;
+        document.getElementById('page' + pg.charAt(0).toUpperCase() + pg.slice(1)).classList.add('active');
+        document.getElementById('hdT').innerText = this.innerText.trim();
+        if (pg === 'dashboard') { loadDash(); stopEdgePoll(); }
+        else if (pg === 'edge') { loadSlaves(); startEdgePoll(); }
+        else { stopEdgePoll(); }
+        if (pg === 'schedule') loadSchedules();
+      });
+    });
+    // ── DASHBOARD ──────────────────────────────────────────────────────────────
+    async function loadDash() {
+      try {
+        const r = await fetch('/api/dashboard', { headers: ah() });
+        if (!r.ok) throw new Error('auth');
+        const d = await r.json();
+        const wc = d.wifi === true, mc = d.mqtt1Status === true;
+        const ip = wc ? d.wifiIp || '--' : d.apIp || '--';
+        document.getElementById('hdIp').innerText = 'IP: ' + ip;
+        document.getElementById('hdHp').innerText = 'Heap: ' + (d.freeHeap || '--') + ' KB';
+        document.getElementById('sfIp').innerText = ip;
+        document.getElementById('sfHeap').innerText = (d.freeHeap || '--') + ' KB';
+        document.getElementById('wSt').innerHTML = wc ? '<span class="bon">Connected</span>' : '<span class="boff">Disconnected</span>';
+        document.getElementById('wSsid').innerText = wc ? d.wifiSsid || '--' : '--';
+        document.getElementById('wIp').innerText = wc ? d.wifiIp || '--' : '--';
+        document.getElementById('wGw').innerText = wc ? d.wifiGateway || '--' : '--';
+        document.getElementById('wRssi').innerText = wc ? (d.wifiRssi || 0) + ' dBm' : '--';
+        document.getElementById('wMac').innerText = d.macAddr || '--';
+        document.getElementById('apSsid').innerText = d.apSsid || '--';
+        document.getElementById('apIp').innerText = d.apIp || '--';
+        document.getElementById('apCl').innerText = d.apClientCount || 0;
+        document.getElementById('mSt').innerHTML = mc ? '<span class="bon">Connected</span>' : '<span class="boff">Disconnected</span>';
+        document.getElementById('mBk').innerText = d.mqtt1Host || '--';
+        document.getElementById('mPt').innerText = d.mqtt1Port || '--';
+        document.getElementById('mCid').innerText = d.mqtt1ClientId || '--';
+        const hp = (d.freeHeap || '--') + ' KB';
+        document.getElementById('sHeap').innerText = hp;
+        if (d.systemTime) syncRtcClock(d.systemTime);
+        if (document.getElementById('sysHp')) document.getElementById('sysHp').innerText = hp;
+        if (document.getElementById('sysWIp')) document.getElementById('sysWIp').innerText = wc ? d.wifiIp || '--' : '--';
+        if (document.getElementById('sysAIp')) document.getElementById('sysAIp').innerText = d.apIp || '--';
+        if (document.getElementById('sysMq')) document.getElementById('sysMq').innerHTML = mc ? '<span class="bon">Connected</span>' : '<span class="boff">Disconnected</span>';
+        loadDashSlaves();
+      } catch (e) { if (e.message === 'auth') doLogout(); }
+    }
+    // ── CLIENT-SIDE RTC CLOCK (1s tick, syncs with server every 5s) ─────────
+    let _rtcDate = null, _rtcTimer = null;
+    async function syncDeviceTimeToRtc(manual = false) {
+      try {
+        const epoch = Math.floor(Date.now() / 1000);
+        const res = await fetch('/api/time?epoch=' + epoch, { method: 'POST', headers: ah() });
+        const d = await res.json();
+        if (d.success) {
+          syncRtcClock(d.time);
+          if (manual && typeof toast === 'function') toast('✅ Đã đồng bộ giờ từ thiết bị vào DS3231!', 'success');
+        }
+      } catch (e) {
+        if (manual && typeof toast === 'function') toast('❌ Lỗi đồng bộ giờ: ' + e.message, 'error');
+      }
+    }
+    function syncRtcClock(serverTime) {
+      // serverTime format: "YYYY-MM-DD HH:MM:SS"
+      const p = serverTime.match(/(\d+)/g);
+      if (p && p.length >= 6) {
+        _rtcDate = new Date(+p[0], +p[1]-1, +p[2], +p[3], +p[4], +p[5]);
+        // Tự động đồng bộ giờ từ thiết bị nếu phát hiện DS3231 bị mất nguồn hoặc năm < 2024
+        if (_rtcDate.getFullYear() < 2024) {
+          syncDeviceTimeToRtc(false);
+        }
+      }
+    }
+    function renderRtcClock() {
+      if (!_rtcDate) return;
+      _rtcDate.setSeconds(_rtcDate.getSeconds() + 1);
+      const hh = String(_rtcDate.getHours()).padStart(2,'0');
+      const mm = String(_rtcDate.getMinutes()).padStart(2,'0');
+      const ss = String(_rtcDate.getSeconds()).padStart(2,'0');
+      const dd = String(_rtcDate.getDate()).padStart(2,'0');
+      const mo = String(_rtcDate.getMonth()+1).padStart(2,'0');
+      const yy = _rtcDate.getFullYear();
+      const timeStr = `${hh}:${mm}:${ss}`;
+      const dateStr = `${dd}/${mo}/${yy}`;
+      const full = `${dateStr}  ${timeStr}`;
+      // Update all RTC displays
+      const el1 = document.getElementById('dashRtc');
+      const el2 = document.getElementById('sysTime');
+      if (el1) el1.innerText = full;
+      if (el2) el2.innerText = full;
+    }
+    function startRtcClock() { stopRtcClock(); _rtcTimer = setInterval(renderRtcClock, 1000); }
+    function stopRtcClock() { if (_rtcTimer) { clearInterval(_rtcTimer); _rtcTimer = null; } }
+    async function loadDashSlaves() {
+      try {
+        const [r1, r2] = await Promise.all([
+          fetch('/api/slaves', { headers: ah() }),
+          fetch('/api/slavevalues', { headers: ah() })
+        ]);
+        const tb = document.getElementById('dashSlvBody');
+        if (!r1.ok) { tb.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:12px;color:var(--txl);">Failed to load</td></tr>'; return; }
+        const slaves = await r1.json();
+        const connMap = new Map();
+        if (r2.ok) { const vd = await r2.json(); if (vd.slaves) vd.slaves.forEach(s => connMap.set(s.id, s)); }
+        if (!slaves || slaves.length === 0) {
+          tb.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:12px;color:var(--txl);">No slaves configured</td></tr>';
+          return;
+        }
+        tb.innerHTML = slaves.map(s => {
+          const lv = connMap.get(s.id);
+          const online = lv && lv.connected === true;
+          return `<tr>
+        <td>${s.id}</td>
+        <td style="font-weight:600;">${s.name || ''}</td>
+        <td><span class="tag t-tcp">${s.protocol || 'MB_TCP'}</span></td>
+        <td>${s.port1 || ''}</td>
+        <td>${s.port2 || 502}</td>
+        <td>${online ? '<span class="t-on">ONLINE</span>' : '<span class="t-off">OFFLINE</span>'}</td>
+      </tr>`;
+        }).join('');
+      } catch { }
+    }
+  </script>
+  <script>
+    // ── LIVE VALUES ────────────────────────────────────────────────────────────
+    function fmtV(n, deci) {
+      if (!n || !n.valid) return '--';
+      const v = n.value;
+      if (typeof v === 'number') { const p = deci != null ? deci : 2; return v.toFixed(p); }
+      return (v != null && v !== '') ? String(v) : '--';
+    }
+    async function refreshLv() {
+      if (!_curSlv) return;
+      try {
+        const r = await fetch(`/api/slavevalues?slaveId=${_curSlv}`, { headers: ah() });
+        if (!r.ok) return;
+        const d = await r.json();
+        const ls = d.slaves && d.slaves.length > 0 ? d.slaves[0] : null;
+        if (!ls || !ls.nodes) return;
+        const slaveOnline = ls.connected === true;
+
+        // Cập nhật trạng thái của Slave trong bảng chính ngay lập tức
+        const slvStatusCell = document.getElementById(`slvStatus_${_curSlv}`);
+        if (slvStatusCell) {
+          slvStatusCell.innerHTML = slaveOnline
+            ? '<span class="t-on">ONLINE</span>'
+            : '<span class="t-off">OFFLINE</span>';
+        }
+
+        const lm = new Map(); ls.nodes.forEach(n => { if (n.name) lm.set(n.name, n); });
+        document.querySelectorAll('#nodeBody tr').forEach(row => {
+          const cells = row.querySelectorAll('td'); if (cells.length < 11) return;
+          const name = cells[1].innerText.trim(), lv = lm.get(name);
+          cells[10].innerHTML = (slaveOnline && lv && lv.valid)
+            ? `<span class="lv lv-ok">${fmtV(lv, lv.deci)}</span>`
+            : `<span class="lv lv-no">--</span>`;
+        });
+      } catch { }
+    }
+    function startLv() { stopLv(); _lvT = setInterval(refreshLv, 2000); }
+    function stopLv() { if (_lvT) { clearInterval(_lvT); _lvT = null; } }
+    // ── NETWORK ────────────────────────────────────────────────────────────────
+    async function loadNet() {
+      try {
+        const r = await fetch('/api/getwificonfig', { headers: ah() });
+        if (r.ok) { const d = await r.json(); document.getElementById('nSsid').value = d.staSsid || ''; document.getElementById('nPw').value = d.staPassword || ''; }
+        const r2 = await fetch('/api/getapconfig', { headers: ah() });
+        if (r2.ok) { const d = await r2.json(); document.getElementById('aSsid').value = d.apSsid || ''; document.getElementById('aPw').value = d.apPassword || ''; document.getElementById('aIp').value = d.apIp || ''; }
+      } catch { }
+    }
+    let _wifiScanning = false;
+    let _wifiPollCount = 0;
+    const WIFI_SCAN_TIMEOUT_POLLS = 17; // 17 × 1500ms ≈ 25s timeout phía client
+    async function scanWiFi() {
+      if (_wifiScanning) return;
+      _wifiScanning = true;
+      _wifiPollCount = 0;
+      closeWL();
+      const div = document.getElementById('wifiList');
+      div.innerHTML = '<div style="padding:12px;text-align:center;font-size:13px;color:var(--tx2);">🔍 Scanning WiFi networks... Please wait...</div>';
+      div.style.display = 'block';
+      toast('Scanning WiFi...', 'info', 2000);
+      doWiFiScanPoll();
+    }
+
+    async function doWiFiScanPoll() {
+      if (!_wifiScanning) return;
+      _wifiPollCount++;
+      // Client-side timeout
+      if (_wifiPollCount > WIFI_SCAN_TIMEOUT_POLLS) {
+        _wifiScanning = false;
+        toast('Scan timeout — please try again', 'error');
+        closeWL();
+        return;
+      }
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 5000); // 5s per request timeout
+        const r = await fetch('/api/scanwifi', { headers: ah(), signal: ctrl.signal });
+        clearTimeout(tid);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const res = await r.json();
+        if (res && res.status === 'scanning') {
+          setTimeout(doWiFiScanPoll, 1500);
+          return;
+        }
+        _wifiScanning = false;
+        const div = document.getElementById('wifiList');
+        if (res && (res.status === 'failed' || res.status === 'timeout')) {
+          toast(res.status === 'timeout' ? 'Scan timeout — try again' : 'Scan failed', 'error');
+          closeWL();
+          return;
+        }
+        const nets = Array.isArray(res) ? res : [];
+        if (nets.length === 0) {
+          div.innerHTML = '<div style="padding:12px;text-align:center;font-size:13px;">No networks found</div>';
+          return;
+        }
+        // Sắp xếp theo RSSI mạnh nhất trước
+        nets.sort((a, b) => b.rssi - a.rssi);
+        div.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-bottom:1px solid var(--bdr);"><span style="font-size:12px;font-weight:600;color:var(--tx2);">Select a network (' + nets.length + ' found)</span><button onclick="closeWL()" style="background:none;border:none;cursor:pointer;font-size:16px;color:#999;">✕</button></div>';
+        nets.forEach(n => {
+          if (!n.ssid || !n.ssid.trim()) return;
+          const d = document.createElement('div');
+          d.className = 'wi';
+          const lock = n.enc ? '🔒' : '🔓';
+          d.innerHTML = `<span>${lock} ${n.ssid}</span><span style="color:var(--txl);font-size:12px;">${n.rssi} dBm</span>`;
+          d.onclick = () => { document.getElementById('nSsid').value = n.ssid; closeWL(); };
+          div.appendChild(d);
+        });
+      } catch (e) {
+        // Lỗi mạng tạm thời → thử lại thay vì dừng ngay
+        if (e.name === 'AbortError' || (e.message && e.message.includes('fetch'))) {
+          console.warn('[WiFiScan] Request error, retrying...', e.message);
+          setTimeout(doWiFiScanPoll, 2000);
+        } else {
+          _wifiScanning = false;
+          toast('Scan failed', 'error');
+          closeWL();
+        }
+      }
+    }
+    function closeWL() { const d = document.getElementById('wifiList'); d.style.display = 'none'; d.innerHTML = ''; }
+    async function saveWifi() {
+      const ssid = document.getElementById('nSsid').value;
+      if (!ssid) { toast('Please enter SSID', 'error'); return; }
+      try { const r = await fetch(`/api/saveconfig?ssid=${encodeURIComponent(ssid)}&password=${encodeURIComponent(document.getElementById('nPw').value)}`, { headers: ah() }); const d = await r.json(); if (d.success) toast('WiFi saved — Reboot to apply', 'success', 5000); else toast('Save failed: ' + (d.message || ''), 'error'); } catch { toast('Connection error', 'error'); }
+    }
+    async function saveAp() {
+      const ssid = document.getElementById('aSsid').value; let pw = document.getElementById('aPw').value; const ip = document.getElementById('aIp').value;
+      if (!ssid) { toast('Please enter AP SSID', 'error'); return; }
+      if (pw.length > 0 && pw.length < 8) { toast('Password must be >= 8 chars', 'warning'); return; }
+      if (!pw) { const r = await fetch('/api/getapconfig', { headers: ah() }); if (r.ok) { const d = await r.json(); pw = d.apPassword || ''; } }
+      try { const r = await fetch(`/api/saveapconfig?ssid=${encodeURIComponent(ssid)}&password=${encodeURIComponent(pw)}&ip=${encodeURIComponent(ip)}`, { headers: ah() }); const d = await r.json(); if (d.success) toast('AP saved — Reboot to apply', 'success', 5000); else toast('Save failed', 'error'); } catch { toast('Connection error', 'error'); }
+    }
+    // ── MQTT CONFIG ────────────────────────────────────────────────────────────
+    async function loadMqttCfg() {
+      try {
+        const r = await fetch('/api/mqttconfig', { headers: ah() }); if (!r.ok) return;
+        const d = await r.json();
+        document.getElementById('mEn').checked = d.enabled !== false;
+        document.getElementById('mBkI').value = d.broker || '';
+        document.getElementById('mPtI').value = d.port || 1883;
+        document.getElementById('mCidI').value = d.client_id || '';
+        document.getElementById('mKa').value = d.keepalive || 60;
+        document.getElementById('mPub').value = d.pub_topic || '';
+        document.getElementById('mSub').value = d.sub_topic || '';
+        if (d.username) { document.getElementById('mAuth').checked = true; document.getElementById('mUser').value = d.username; document.getElementById('mPass').value = d.password || ''; tAuth(); }
+        const bt = d.port === 8883 ? 'tls' : 'free';
+        const radio = document.querySelector(`input[name="bt"][value="${bt}"]`); if (radio) radio.checked = true;
+        tBt(); tMqttEn(); checkCert();
+      } catch { }
+    }
+    async function saveMqtt() {
+      const en = document.getElementById('mEn').checked;
+      const btEl = document.querySelector('input[name="bt"]:checked'); const bt = btEl ? btEl.value : 'free';
+      const bk = document.getElementById('mBkI').value;
+      let pt = parseInt(document.getElementById('mPtI').value) || 1883;
+      const cid = document.getElementById('mCidI').value;
+      const ka = document.getElementById('mKa').value || 60;
+      const ua = document.getElementById('mAuth').checked;
+      const user = ua ? document.getElementById('mUser').value : '';
+      const pass = ua ? document.getElementById('mPass').value : '';
+      const pub = document.getElementById('mPub').value;
+      const sub = document.getElementById('mSub').value;
+      if (bt === 'tls' && pt === 1883) pt = 8883; if (bt === 'free' && pt === 8883) pt = 1883;
+      if (!bk) { toast('Please enter broker address', 'error'); return; }
+      const url = `/api/savemqtt?enabled=${en}&broker=${encodeURIComponent(bk)}&port=${pt}&client_id=${encodeURIComponent(cid)}&keepalive=${ka}&reconnect=10&use_auth=${ua}&username=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}&pub_topic=${encodeURIComponent(pub)}&sub_topic=${encodeURIComponent(sub)}&pub_qos=0&sub_qos=0&broker_type=${bt}`;
+      try { const r = await fetch(url, { headers: ah() }); const d = await r.json(); if (r.ok && d.success) toast('MQTT saved — Reboot to apply', 'success', 5000); else toast('Save failed: ' + (d.message || ''), 'error'); } catch { toast('Connection error', 'error'); }
+    }
+    async function checkCert() {
+      try { const r = await fetch('/api/hascert', { headers: ah() }); if (!r.ok) return; const d = await r.json(); const s = document.getElementById('certSt'), b = document.getElementById('delCertBtn'); if (s) { s.innerHTML = d.hasCert ? `✅ Saved: ${d.filename || 'ca.crt'}` : '⚠️ No certificate uploaded'; if (b) b.style.display = d.hasCert ? 'inline-block' : 'none'; } } catch { }
+    }
+    async function deleteCert() {
+      if (!confirm('Delete saved certificate?')) return;
+      try { const r = await fetch('/api/deletecert', { method: 'POST', headers: ah() }); const d = await r.json(); if (d.success) { toast('Certificate deleted', 'success'); checkCert(); } else toast('Delete failed', 'error'); } catch { toast('Connection error', 'error'); }
+    }
+    async function uploadCert() {
+      const fi = document.getElementById('certFile'), f = fi.files[0];
+      if (!f) { toast('Please select a certificate file', 'error'); return; }
+      if (!f.name.endsWith('.crt') && !f.name.endsWith('.pem')) { toast('Please select .crt or .pem file', 'error'); return; }
+      toast('Uploading...', 'info');
+      try {
+        const content = await f.text();
+        const p = new URLSearchParams();
+        p.append('filename', f.name);
+        p.append('content', content);
+        const r = await fetch('/api/uploadcert', { method: 'POST', headers: { Authorization: 'Basic ' + _auth, 'Content-Type': 'application/x-www-form-urlencoded' }, body: p.toString() });
+        const d = await r.json();
+        if (r.ok && d.success) { toast('Certificate uploaded — Reboot to apply', 'success'); checkCert(); }
+        else toast('Upload failed: ' + (d.message || ''), 'error');
+      } catch { toast('Connection error', 'error'); }
+    }
+  </script>
+  <script>
+    // ── GATEWAY TAB SWITCH ─────────────────────────────────────────────────────
+    function switchGwTab(tab) {
+      document.querySelectorAll('.gw-tab').forEach(t => {
+        const active = t.dataset.tab === tab;
+        t.style.background = active ? 'var(--ac)' : '#f0f4f8';
+        t.style.color = active ? '#fff' : 'var(--tx2)';
+      });
+      document.getElementById('gwTabMqtt').style.display = tab === 'mqtt' ? 'block' : 'none';
+      document.getElementById('gwTabReporting').style.display = tab === 'reporting' ? 'block' : 'none';
+      document.getElementById('gwTabLinkage').style.display = tab === 'linkage' ? 'block' : 'none';
+      if (tab === 'reporting') loadReporting();
+      if (tab === 'linkage') lnkLoad();
+    }
+    async function loadReporting() {
+      try {
+        const r = await fetch('/api/reportconfig', { headers: ah() });
+        if (r.ok) {
+          const d = await r.json();
+          const ri = d.interval;
+          if (ri && document.getElementById('rptInterval'))
+            document.getElementById('rptInterval').value = ri;
+        }
+        const r1 = await fetch('/api/slaves', { headers: ah() });
+        if (!r1.ok) return;
+        const slaves = await r1.json();
+        const tb = document.getElementById('rptNodeBody');
+        if (!slaves || slaves.length === 0) {
+          tb.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:16px;color:var(--txl);">No slaves configured</td></tr>';
+          return;
+        }
+        const nodeReqs = slaves.map(s => fetch(`/api/nodes?slaveId=${s.id}`, { headers: ah() }).then(r => r.json()).then(nodes => ({ slave: s, nodes })));
+        const results = await Promise.all(nodeReqs);
+        let rows = '';
+        results.forEach(({ slave, nodes }) => {
+          if (!nodes || nodes.length === 0) return;
+          nodes.forEach(n => {
+            const ti = n.type || 0;
+            const tn = TN[ti] || '?';
+            const isBit = (ti === 0 || n.addr1 === 1 || n.addr1 === 2);
+            const dbVal = isBit ? '—' : (n.deadband != null ? n.deadband : 0);
+            const dbInput = isBit
+              ? `<span style="color:var(--txl);font-size:12px;">auto (BIT)</span>`
+              : `<input type="number" step="0.01" min="0" value="${dbVal}" style="width:90px;padding:4px 8px;border:1.5px solid var(--bdr);border-radius:6px;font-size:13px;" id="db_${slave.id}_${n.id}"/>`;
+            const saveBtn = isBit ? '' : `<button class="bt" title="Save" onclick="saveDeadband(${slave.id},${n.id})">💾</button>`;
+            rows += `<tr>
+          <td style="font-weight:600;">${slave.name}</td>
+          <td>${n.name}</td>
+          <td><span class="tag t-${isBit ? 'bit' : 'num'}">${tn}</span></td>
+          <td>${dbInput}</td>
+          <td>${saveBtn}</td>
+        </tr>`;
+          });
+        });
+        tb.innerHTML = rows || '<tr><td colspan="5" style="text-align:center;padding:16px;color:var(--txl);">No nodes</td></tr>';
+      } catch (e) { console.error(e); }
+    }
+    async function saveDeadband(slaveId, nodeId) {
+      const inp = document.getElementById(`db_${slaveId}_${nodeId}`);
+      if (!inp) return;
+      const deadband = parseFloat(inp.value) || 0;
+      try {
+        const r = await fetch(`/api/nodes?slaveId=${slaveId}`, { headers: ah() });
+        const nodes = await r.json();
+        const n = nodes.find(x => x.id == nodeId);
+        if (!n) { toast('Node not found', 'error'); return; }
+        const p = new URLSearchParams();
+        p.append('slaveId', slaveId);
+        p.append('nodeName', n.name);
+        p.append('name', n.name);
+        p.append('desc', n.desc || '');
+        p.append('addr1', n.addr1);
+        p.append('addr2', n.addr2);
+        p.append('addr3', n.addr3 || 0);
+        p.append('addr4', n.addr4 || 1);
+        p.append('type', n.type || 0);
+        p.append('deci', n.deci || 0);
+        p.append('rw', n.rw || 0);
+        p.append('form', n.form || '');
+        p.append('in_form', n.in_form || '');
+        p.append('deadband', deadband);
+        const r2 = await fetch(`/api/nodes?${p}`, { method: 'PUT', headers: ah() });
+        const d = await r2.json();
+        if (r2.ok && d.success) toast(`Deadband saved: ${n.name} = ${deadband}`, 'success', 3000);
+        else toast('Save failed', 'error');
+      } catch { toast('Connection error', 'error'); }
+    }
+    async function saveReporting() {
+      const interval = parseInt(document.getElementById('rptInterval').value) || 2000;
+      if (interval < 500 || interval > 60000) { toast('Interval must be 500–60000 ms', 'error'); return; }
+      try {
+        const r = await fetch(`/api/reportconfig?interval=${interval}`, { method: 'POST', headers: ah() });
+        const d = await r.json();
+        if (r.ok && d.success) toast('Reporting saved', 'success');
+        else toast('Save failed', 'error');
+      } catch { toast('Connection error', 'error'); }
+    }
+    async function loadSlaves() {
+      try {
+        const [r1, r2] = await Promise.all([
+          fetch('/api/slaves', { headers: ah() }),
+          fetch('/api/slavevalues', { headers: ah() })
+        ]);
+        if (!r1.ok) { toast('Failed to load slaves', 'error'); return; }
+        const slaves = await r1.json();
+        const connMap = new Map();
+        if (r2.ok) {
+          const vd = await r2.json();
+          if (vd.slaves) vd.slaves.forEach(s => connMap.set(s.id, { connected: s.connected, reads: s.read_count, errors: s.error_count }));
+        }
+        const tb = document.getElementById('slvBody');
+        if (!slaves || slaves.length === 0) {
+          tb.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:20px;color:var(--txl);">No slaves configured. Click + Add Slave.</td></tr>';
+          return;
+        }
+        tb.innerHTML = slaves.map(s => {
+          const live = connMap.get(s.id);
+          const online = live && live.connected === true;
+          const statusHtml = online
+            ? '<span class="t-on">ONLINE</span>'
+            : '<span class="t-off">OFFLINE</span>';
+          return `<tr>
+        <td>${s.id}</td>
+        <td style="font-weight:600;">${s.name || ''}</td>
+        <td><span class="tag t-tcp">${s.protocol || 'MB_RTU'}</span></td>
+        <td style="color:var(--tx2);">${s.desc || ''}</td>
+        <td>${s.port2 || 1}</td>
+        <td>${s.port3 || 9600}</td>
+        <td>${s.port6 || '8N1'}</td>
+        <td id="slvStatus_${s.id}">${statusHtml}</td>
+        <td style="white-space:nowrap;">
+          <button class="bt" title="Edit" onclick="editSlave(${s.id})">✏️</button>
+          <button class="bt" title="Delete" onclick="delSlave(${s.id})">🗑️</button>
+          <button class="bt" title="View Nodes" onclick="viewNodes(${s.id},'${s.name}')">📋</button>
+        </td>
+      </tr>`;
+        }).join('');
+      } catch { toast('Connection error', 'error'); }
+    }
+    function showAddSlave() {
+      _edSlv = null;
+      const rows = document.querySelectorAll('#slvBody tr');
+      const count = rows.length === 1 && rows[0].querySelector('td[colspan]') ? 0 : rows.length;
+      if (count >= 4) { toast('Maximum 4 slaves allowed. Delete an existing slave first.', 'error', 5000); return; }
+      document.getElementById('slvMT').innerText = 'Add Slave';
+      ['sName', 'sDesc'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('sProt').value = 'MB_RTU';
+      document.getElementById('sSid').value = '1';
+      document.getElementById('sBaud').value = '9600';
+      document.getElementById('sConf').value = '8N1';
+      document.getElementById('sEn').value = '1';
+      document.getElementById('slvModal').classList.add('active');
+    }
+    function editSlave(id) {
+      _edSlv = id;
+      fetch('/api/slaves', { headers: ah() }).then(r => r.json()).then(slaves => {
+        const s = slaves.find(x => x.id == id); if (!s) return;
+        document.getElementById('slvMT').innerText = 'Edit Slave';
+        document.getElementById('sName').value = s.name || '';
+        document.getElementById('sDesc').value = s.desc || '';
+        document.getElementById('sProt').value = s.protocol || 'MB_RTU';
+        document.getElementById('sSid').value = s.port2 || 1;
+        document.getElementById('sBaud').value = s.port3 || 9600;
+        document.getElementById('sConf').value = s.port6 || '8N1';
+        document.getElementById('sEn').value = s.enable ? '1' : '0';
+        document.getElementById('slvModal').classList.add('active');
+      });
+    }
+    function closeSlvModal() { document.getElementById('slvModal').classList.remove('active'); }
+    async function saveSlave() {
+      const name = document.getElementById('sName').value.trim();
+      if (!name) { toast('Please enter slave name', 'error'); return; }
+
+      // Validation trùng tên và trùng Slave ID
+      try {
+        const rSlaves = await fetch('/api/slaves', { headers: ah() });
+        if (rSlaves.ok) {
+          const slaves = await rSlaves.json();
+          const protocol = document.getElementById('sProt').value;
+          const port2Val = parseInt(document.getElementById('sSid').value) || 1;
+
+          for (const s of slaves) {
+            if (_edSlv && s.id == _edSlv) continue; // Bỏ qua chính nó khi sửa
+
+            // 1. Kiểm tra trùng name
+            if (s.name && s.name.trim().toLowerCase() === name.toLowerCase()) {
+              toast('Tên Slave đã tồn tại! Vui lòng chọn tên khác.', 'error', 4000);
+              return;
+            }
+
+            // 2. Kiểm tra trùng Slave ID
+            if (s.protocol === protocol) {
+              if (protocol === 'MB_RTU') {
+                if (s.port2 == port2Val) {
+                  toast('Địa chỉ Slave ID đã tồn tại trên cổng RTU!', 'error', 4000);
+                  return;
+                }
+              }
+            }
+          }
+        }
+      } catch (e) {
+        console.error('Validation error:', e);
+      }
+
+      const p = new URLSearchParams();
+      p.append('name', name);
+      p.append('desc', document.getElementById('sDesc').value);
+      p.append('protocol', document.getElementById('sProt').value);
+      p.append('port1', 'Serial2');
+      p.append('port2', document.getElementById('sSid').value);
+      p.append('port3', document.getElementById('sBaud').value);
+      p.append('port6', document.getElementById('sConf').value);
+      p.append('enable', document.getElementById('sEn').value);
+      if (_edSlv) p.append('id', _edSlv);
+      try {
+        const r = await fetch(`/api/slaves?${p}`, { method: _edSlv ? 'PUT' : 'POST', headers: ah() });
+        const d = await r.json();
+        if (r.ok && d.success) { toast(d.message, 'success'); closeSlvModal(); loadSlaves(); }
+        else toast('Save failed: ' + (d.message || ''), 'error');
+      } catch { toast('Connection error', 'error'); }
+    }
+    async function delSlave(id) {
+      if (!confirm('Delete this slave and all its nodes?')) return;
+      try {
+        const r = await fetch(`/api/slaves?id=${id}`, { method: 'DELETE', headers: ah() });
+        const d = await r.json();
+        if (r.ok && d.success) { toast(d.message, 'success'); loadSlaves(); if (_curSlv == id) closeNodes(); }
+        else toast('Delete failed', 'error');
+      } catch { toast('Connection error', 'error'); }
+    }
+    // ── NODES ──────────────────────────────────────────────────────────────────
+    async function viewNodes(slaveId, slaveName) {
+      _curSlv = slaveId;
+      document.getElementById('curSlvName').innerText = slaveName;
+      document.getElementById('nodeCard').style.display = 'block';
+      startLv();
+      try {
+        const [nr, vr] = await Promise.all([
+          fetch(`/api/nodes?slaveId=${slaveId}`, { headers: ah() }),
+          fetch(`/api/slavevalues?slaveId=${slaveId}`, { headers: ah() })
+        ]);
+        const nodes = await nr.json();
+        const lm = new Map();
+        let slaveOnline = false;
+        if (vr.ok) {
+          const vd = await vr.json();
+          const ls = vd.slaves && vd.slaves.length > 0 ? vd.slaves[0] : null;
+          if (ls) {
+            slaveOnline = ls.connected === true;
+            if (ls.nodes) ls.nodes.forEach(n => { if (n.name) lm.set(n.name, n); });
+          }
+        }
+        const tb = document.getElementById('nodeBody');
+        if (!nodes || nodes.length === 0) {
+          tb.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:20px;color:var(--txl);">No nodes. Click + Add Node.</td></tr>';
+          return;
+        }
+        tb.innerHTML = nodes.map(node => {
+          const lv = lm.get(node.name);
+          const lvCell = (slaveOnline && lv && lv.valid)
+            ? `<span class="lv lv-ok">${fmtV(lv, node.deci)}</span>`
+            : `<span class="lv lv-no">--</span>`;
+          const ti = node.type || 0;
+          const tn = TN[ti] || '?';
+          const tg = TG[ti] || '';
+          return `<tr>
+        <td>${node.id}</td>
+        <td style="font-weight:600;">${node.name || ''}</td>
+        <td style="color:var(--tx2);font-size:12px;">${node.desc || ''}</td>
+        <td><span class="tag t-tcp">FC${node.addr1 || 3}</span></td>
+        <td>${node.addr2 || 0}</td>
+        <td><span class="tag ${tg}">${tn}</span></td>
+        <td>${node.addr4 || 1}</td>
+        <td>${node.rw ? '<span class="tag t-tcp">R/W</span>' : '<span style="color:var(--txl);">R</span>'}</td>
+        <td style="font-family:monospace;font-size:12px;">${node.form || '<span style="color:var(--txl);">—</span>'}</td>
+        <td style="font-family:monospace;font-size:12px;">${node.in_form || '<span style="color:var(--txl);">—</span>'}</td>
+        <td>${lvCell}</td>
+        <td style="white-space:nowrap;">
+          <button class="bt" onclick="editNode(${slaveId},'${node.name}')">✏️</button>
+          <button class="bt" onclick="delNode(${slaveId},${node.id})">🗑️</button>
+        </td>
+      </tr>`;
+        }).join('');
+      } catch { toast('Failed to load nodes', 'error'); }
+    }
+    function closeNodes() {
+      stopLv();
+      document.getElementById('nodeCard').style.display = 'none';
+      _curSlv = null;
+      document.getElementById('curSlvName').innerText = '';
+      document.getElementById('nodeBody').innerHTML = '';
+    }
+    function showAddNode() {
+      if (!_curSlv) { toast('Select a slave first', 'warning'); return; }
+      _edNode = null;
+      const rows = document.querySelectorAll('#nodeBody tr');
+      const count = rows.length === 1 && rows[0].querySelector('td[colspan]') ? 0 : rows.length;
+      if (count >= 15) { toast('Maximum 15 nodes allowed per slave. Delete an existing node first.', 'error', 5000); return; }
+      document.getElementById('nodeMT').innerText = 'Add Node — ' + document.getElementById('curSlvName').innerText;
+      ['nName', 'nDesc', 'nForm', 'nInForm'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('nFc').value = '3';
+      document.getElementById('nAddr').value = '0';
+      document.getElementById('nType').value = '3';
+      document.getElementById('nCnt').value = '1';
+      document.getElementById('nBit').value = '0';
+      document.getElementById('nDeci').value = '0';
+      document.getElementById('nRw').value = '0';
+      document.getElementById('nodeModal').classList.add('active');
+    }
+    function editNode(slaveId, nodeName) {
+      _edNode = nodeName;
+      fetch(`/api/nodes?slaveId=${slaveId}`, { headers: ah() }).then(r => r.json()).then(nodes => {
+        const n = nodes.find(x => x.name == nodeName); if (!n) return;
+        document.getElementById('nodeMT').innerText = 'Edit Node — ' + document.getElementById('curSlvName').innerText;
+        document.getElementById('nName').value = n.name || '';
+        document.getElementById('nDesc').value = n.desc || '';
+        document.getElementById('nFc').value = n.addr1 || 3;
+        document.getElementById('nAddr').value = n.addr2 || 0;
+        document.getElementById('nType').value = n.type || 0;
+        document.getElementById('nCnt').value = n.addr4 || 1;
+        document.getElementById('nBit').value = n.addr3 || 0;
+        document.getElementById('nDeci').value = n.deci || 0;
+        document.getElementById('nRw').value = n.rw || 0;
+        document.getElementById('nForm').value = n.form || '';
+        document.getElementById('nInForm').value = n.in_form || '';
+        document.getElementById('nodeModal').classList.add('active');
+      });
+    }
+    function closeNodeModal() { document.getElementById('nodeModal').classList.remove('active'); }
+    async function saveNode() {
+      const name = document.getElementById('nName').value.trim();
+      if (!name) { toast('Please enter node name', 'error'); return; }
+
+      // Validation trùng tên Node trong cùng 1 Slave
+      try {
+        const rNodes = await fetch(`/api/nodes?slaveId=${_curSlv}`, { headers: ah() });
+        if (rNodes.ok) {
+          const nodes = await rNodes.json();
+          for (const n of nodes) {
+            if (_edNode && n.name === _edNode) continue; // Bỏ qua chính nó khi sửa
+            if (n.name && n.name.trim().toLowerCase() === name.toLowerCase()) {
+              toast('Tên Node này đã tồn tại trong Slave! Vui lòng chọn tên khác.', 'error', 4000);
+              return;
+            }
+          }
+        }
+      } catch (e) {
+        console.error('Validation error:', e);
+      }
+
+      const p = new URLSearchParams();
+      p.append('slaveId', _curSlv);
+      p.append('name', name);
+      p.append('desc', document.getElementById('nDesc').value);
+      p.append('addr1', document.getElementById('nFc').value);
+      p.append('addr2', document.getElementById('nAddr').value);
+      p.append('addr3', document.getElementById('nBit').value);
+      p.append('addr4', document.getElementById('nCnt').value);
+      p.append('type', document.getElementById('nType').value);
+      p.append('deci', document.getElementById('nDeci').value);
+      p.append('rw', document.getElementById('nRw').value);
+      p.append('form', document.getElementById('nForm').value);
+      p.append('in_form', document.getElementById('nInForm').value);
+      p.append('deadband', '0');
+      if (_edNode) p.append('nodeName', _edNode);
+      try {
+        const r = await fetch(`/api/nodes?${p}`, { method: _edNode ? 'PUT' : 'POST', headers: ah() });
+        const d = await r.json();
+        if (r.ok && d.success) {
+          toast(d.message, 'success');
+          closeNodeModal();
+          viewNodes(_curSlv, document.getElementById('curSlvName').innerText);
+        } else toast('Save failed: ' + (d.message || ''), 'error');
+      } catch { toast('Connection error', 'error'); }
+    }
+    async function delNode(slaveId, nodeId) {
+      if (!confirm('Delete this node?')) return;
+      try {
+        const r = await fetch(`/api/nodes?slaveId=${slaveId}&nodeId=${nodeId}`, { method: 'DELETE', headers: ah() });
+        const d = await r.json();
+        if (r.ok && d.success) {
+          toast(d.message, 'success');
+          viewNodes(slaveId, document.getElementById('curSlvName').innerText);
+        } else toast('Delete failed', 'error');
+      } catch { toast('Connection error', 'error'); }
+    }
+    // ── REBOOT ─────────────────────────────────────────────────────────────────
+    async function rebootDevice() {
+      if (!confirm('Reboot device?\nAll unsaved changes will be lost.')) return;
+      toast('Rebooting... Please wait', 'info', 15000);
+      try { await fetch('/api/reboot', { method: 'POST', headers: ah() }); } catch { }
+      setTimeout(() => {
+        let tries = 0;
+        const tryReconnect = setInterval(async () => {
+          tries++;
+          try {
+            const r = await fetch('/api/auth', { method: 'POST', headers: { Authorization: 'Basic ' + _auth }, signal: AbortSignal.timeout(2000) });
+            if (r.ok || r.status === 401) {
+              clearInterval(tryReconnect);
+              toast('Device is back online!', 'success', 3000);
+              setTimeout(() => location.reload(), 500);
+            }
+          } catch {
+            if (tries >= 15) {
+              clearInterval(tryReconnect);
+              toast('Please refresh manually', 'warning', 5000);
+            }
+          }
+        }, 1000);
+      }, 7000);
+    }
+    // ── UTILS ──────────────────────────────────────────────────────────────────
+    function tp(id) {
+      const i = document.getElementById(id);
+      const ic = document.getElementById('eyeIcon');
+      if (i.type === 'password') {
+        i.type = 'text';
+        ic.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
+      } else {
+        i.type = 'password';
+        ic.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
+      }
+    }
+    // ── LINKAGE CONTROL ────────────────────────────────────────────────────────
+    let _lnkRules = [];
+    let _lnkSlaves = []; // [{id, name, nodes:[{name, desc}]}]
+    const LNK_OPS = ['>', '<', '>=', '<=', '==', '!='];
+
+    async function lnkLoadSlaveNodes() {
+      try {
+        const r = await fetch('/api/slaves', { headers: ah() });
+        if (!r.ok) return;
+        const slaves = await r.json();
+        const results = await Promise.all(slaves.map(s =>
+          fetch(`/api/nodes?slaveId=${s.id}`, { headers: ah() })
+            .then(r2 => r2.json())
+            .then(nodes => ({ id: s.id, name: s.name || `Slave_${s.id}`, nodes: Array.isArray(nodes) ? nodes : [] }))
+            .catch(() => ({ id: s.id, name: s.name || `Slave_${s.id}`, nodes: [] }))
+        ));
+        _lnkSlaves = results;
+      } catch { _lnkSlaves = []; }
+    }
+
+    async function lnkLoad() {
+      try {
+        await lnkLoadSlaveNodes();
+        const r = await fetch('/api/linkage', { headers: ah() });
+        if (!r.ok) return;
+        const d = await r.json();
+        if (Array.isArray(d)) { _lnkRules = d; }
+        else { _lnkRules = d.rules || []; }
+        lnkRender();
+        const r2 = await fetch('/api/reportconfig', { headers: ah() });
+        if (r2.ok) {
+          const d2 = await r2.json();
+          if (d2.interval && document.getElementById('rptInterval'))
+            document.getElementById('rptInterval').value = d2.interval;
+        }
+      } catch { }
+    }
+
+    function lnkNodeOptions(selectedNode) {
+      let html = '<option value="">-- Chọn Node --</option>';
+      _lnkSlaves.forEach(s => {
+        if (s.nodes.length > 0) {
+          html += `<optgroup label="${s.name}">`;
+          s.nodes.forEach(n => {
+            const val = n.name || '';
+            const label = n.desc ? `${n.name} (${n.desc})` : n.name;
+            html += `<option value="${val}" ${val === selectedNode ? 'selected' : ''}>${label}</option>`;
+          });
+          html += '</optgroup>';
+        }
+      });
+      return html;
+    }
+
+    function lnkActionSlaveOptions(selectedId) {
+      let html = '';
+      _lnkSlaves.forEach(s => {
+        html += `<option value="${s.id}" ${s.id == selectedId ? 'selected' : ''}>${s.name} (ID: ${s.id})</option>`;
+      });
+      return html;
+    }
+
+    function lnkActionNodeOptions(slaveId, selectedNode) {
+      let html = '<option value="">-- Node --</option>';
+      const slave = _lnkSlaves.find(s => s.id == slaveId);
+      if (slave) {
+        slave.nodes.forEach(n => {
+          const val = n.name || '';
+          const label = n.desc ? `${n.name} (${n.desc})` : n.name;
+          html += `<option value="${val}" ${val === selectedNode ? 'selected' : ''}>${label}</option>`;
+        });
+      }
+      return html;
+    }
+
+    function lnkRender() {
+      const c = document.getElementById('lnkRules');
+      if (!_lnkRules || _lnkRules.length === 0) {
+        c.innerHTML = '<div style="text-align:center;padding:24px;color:var(--txl);">No rules. Click + Add Rule.</div>';
+        return;
+      }
+      c.innerHTML = _lnkRules.map((r, ri) => `
+  <div class="card" style="margin-bottom:14px;">
+    <div class="ch" style="display:flex;justify-content:space-between;align-items:center;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <label class="tg"><input type="checkbox" ${r.enable ? 'checked' : ''} onchange="_lnkRules[${ri}].enable=this.checked"/><span class="tgs"></span></label>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <input type="text" value="${(r.name || '').replace(/"/g, '&quot;')}" placeholder="Nhập tên luật..." style="border:none;border-bottom:2px dashed var(--ac);background:transparent;font-weight:700;font-size:13px;outline:none;width:180px;padding:2px 4px;color:var(--tx1);" onfocus="this.style.borderBottom='2px solid var(--ac)'" onblur="this.style.borderBottom='2px dashed var(--ac)'" oninput="_lnkRules[${ri}].name=this.value"/>
+          <span style="font-size:12px;opacity:0.5;" title="Bấm vào để sửa tên">✏️</span>
+        </div>
+      </div>
+      <button class="bt" style="color:var(--err);" onclick="lnkDelRule(${ri})">🗑 Delete</button>
+    </div>
+    <div class="cb">
+      <div class="fsec">Condition</div>
+      <div class="fg" style="align-items:end;">
+        <div class="fg1"><label>Node (Slave → Node)</label>
+          <select onchange="_lnkRules[${ri}].cond_node=this.value">
+            ${lnkNodeOptions(r.cond_node || '')}
+          </select>
+        </div>
+        <div class="fg1"><label>Operator</label>
+          <select onchange="_lnkRules[${ri}].cond_op=this.value">
+            ${LNK_OPS.map(op => `<option value="${op}" ${r.cond_op === op ? 'selected' : ''}>${op}</option>`).join('')}
+          </select>
+        </div>
+        <div class="fg1"><label>Threshold</label>
+          <input type="number" step="0.01" value="${r.cond_value || 0}" oninput="_lnkRules[${ri}].cond_value=parseFloat(this.value)||0"/>
+        </div>
+      </div>
+      <div class="fsec" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>Periodic Action</span>
+        <label class="tg"><input type="checkbox" ${r.periodic_enable ? 'checked' : ''} onchange="_lnkRules[${ri}].periodic_enable=this.checked"/><span class="tgs"></span></label>
+      </div>
+      <div class="fg1" style="max-width:200px;"><label>Interval (ms)</label>
+        <input type="number" value="${r.interval_ms || 10000}" oninput="_lnkRules[${ri}].interval_ms=parseInt(this.value)||10000"/>
+      </div>
+      <div class="fsec">Modbus Write</div>
+      ${(r.actions || []).map((a, ai) => `
+      <div style="display:flex;gap:8px;align-items:end;margin-bottom:8px;flex-wrap:wrap;">
+        <div class="fg1"><label>Slave</label>
+          <select onchange="_lnkRules[${ri}].actions[${ai}].slave_id=parseInt(this.value)||1; lnkRender();">
+            ${lnkActionSlaveOptions(a.slave_id || 1)}
+          </select>
+        </div>
+        <div class="fg1"><label>Node</label>
+          <select onchange="_lnkRules[${ri}].actions[${ai}].node_name=this.value">
+            ${lnkActionNodeOptions(a.slave_id || 1, a.node_name || '')}
+          </select>
+        </div>
+        <div class="fg1"><label>Value</label>
+          <input type="number" step="0.01" value="${a.value || 0}" style="width:80px;" oninput="_lnkRules[${ri}].actions[${ai}].value=parseFloat(this.value)||0"/>
+        </div>
+        <label class="tg" title="Enable"><input type="checkbox" ${a.enable ? 'checked' : ''} onchange="_lnkRules[${ri}].actions[${ai}].enable=this.checked"/><span class="tgs"></span></label>
+        <button class="bt" style="color:var(--err);" onclick="lnkDelAction(${ri},${ai})">✕</button>
+      </div>`).join('')}
+      <button class="bscan" style="font-size:12px;" onclick="lnkAddAction(${ri})">+ Add Action</button>
+      <div class="fsec" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>Alert Publish</span>
+        <label class="tg"><input type="checkbox" ${r.alert_enable ? 'checked' : ''} onchange="_lnkRules[${ri}].alert_enable=this.checked"/><span class="tgs"></span></label>
+      </div>
+      <div class="fg">
+        <div class="fg1"><label>Topic</label>
+          <input type="text" value="${r.alert_topic || 'modbus/alert'}" oninput="_lnkRules[${ri}].alert_topic=this.value"/>
+        </div>
+        <div class="fg1"><label>Payload (JSON)</label>
+          <input type="text" value="${(r.alert_payload || '{}').replace(/"/g, '&quot;')}" placeholder="&quot;alarm&quot;:&quot;name&quot;" oninput="_lnkRules[${ri}].alert_payload=this.value"/>
+        </div>
+      </div>
+    </div>
+  </div>`).join('');
+    }
+    function lnkAddRule() {
+      const defSlaveId = _lnkSlaves.length > 0 ? _lnkSlaves[0].id : 1;
+      _lnkRules.push({
+        id: _lnkRules.length + 1, name: 'New Rule', enable: true,
+        cond_node: '', cond_op: '>', cond_value: 0,
+        periodic_enable: true, interval_ms: 10000,
+        actions: [],
+        alert_enable: false, alert_topic: 'modbus/alert', alert_payload: '{}'
+      });
+      lnkRender();
+    }
+    function lnkDelRule(ri) { if (!confirm('Delete this rule?')) return; _lnkRules.splice(ri, 1); lnkRender(); }
+    function lnkAddAction(ri) {
+      if (!_lnkRules[ri].actions) _lnkRules[ri].actions = [];
+      const defSlaveId = _lnkSlaves.length > 0 ? _lnkSlaves[0].id : 1;
+      _lnkRules[ri].actions.push({ slave_id: defSlaveId, node_name: '', value: 0, enable: true });
+      lnkRender();
+    }
+    function lnkDelAction(ri, ai) { _lnkRules[ri].actions.splice(ai, 1); lnkRender(); }
+    async function lnkSave() {
+      try {
+        const interval = parseInt(document.getElementById('rptInterval')?.value) || 2000;
+        const body = { report_interval: interval, rules: _lnkRules };
+        const r = await fetch('/api/linkage', { method: 'POST', headers: { Authorization: 'Basic ' + _auth, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const d = await r.json();
+        if (r.ok && d.success) toast('Linkage saved', 'success');
+        else toast('Save failed: ' + (d.message || ''), 'error');
+      } catch { toast('Connection error', 'error'); }
+    }
+    function tMqttEn() {
+      const en = document.getElementById('mEn').checked;
+      document.querySelectorAll('#pageMqtt input:not(#mEn),#pageMqtt select').forEach(el => el.disabled = !en);
+    }
+    function tBt() {
+      const tls = document.querySelector('input[name="bt"]:checked')?.value === 'tls';
+      document.getElementById('certF').style.display = tls ? 'block' : 'none';
+      const p = document.getElementById('mPtI');
+      if (tls && p.value === '1883') p.value = '8883';
+      if (!tls && p.value === '8883') p.value = '1883';
+    }
+    function tAuth() {
+      document.getElementById('authF').style.display = document.getElementById('mAuth').checked ? 'block' : 'none';
+    }
+
+    // ── SCHEDULE ────────────────────────────────────────────────────────────────
+    let _schedules = [];
+    let _editSchedIdx = -1; // -1 = add new
+    let _writeableNodes = []; // cache of { slaveId, slaveName, nodeName, nodeDesc, type }
+
+    const DAY_NAMES = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+
+    // Tải tất cả các Node hỗ trợ ghi (Writeable Nodes) từ tất cả các Slave
+    async function loadWriteableNodes() {
+      try {
+        const r1 = await fetch('/api/slaves', { headers: ah() });
+        if (!r1.ok) return;
+        const slaves = await r1.json();
+        _writeableNodes = [];
+        
+        const promises = slaves.map(async s => {
+          try {
+            const r2 = await fetch(`/api/nodes?slaveId=${s.id}`, { headers: ah() });
+            if (r2.ok) {
+              const nodes = await r2.json();
+              nodes.forEach(n => {
+                const fc = n.addr1 || 3;
+                if (n.rw && fc !== 2 && fc !== 4) {
+                  _writeableNodes.push({
+                    slaveId: s.id,
+                    slaveName: s.name,
+                    nodeName: n.name,
+                    nodeDesc: n.desc || ''
+                  });
+                }
+              });
+            }
+          } catch (e) {
+            console.error('Lỗi khi tải node cho slave ' + s.id, e);
+          }
+        });
+        await Promise.all(promises);
+      } catch (e) {
+        console.error('Lỗi khi tải danh sách slaves cho đặt lịch', e);
+      }
+    }
+
+    async function loadSchedules() {
+      try {
+        await loadWriteableNodes(); // Tải các Node hỗ trợ ghi trước
+        const r = await fetch('/api/schedule', { headers: ah() });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const data = await r.json();
+        _schedules = data.schedules || data || [];
+        if (!Array.isArray(_schedules)) _schedules = [];
+        renderSchedules();
+      } catch(e) {
+        toast('Lỗi khi tải lịch hẹn: ' + e.message, 'error');
+      }
+    }
+
+    function renderSchedules() {
+      const grid = document.getElementById('schedGrid');
+      if (!_schedules.length) {
+        grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding:40px; background:#fff; border-radius:12px; border:1px solid var(--bdr); color:var(--tx2);">Chưa cấu hình lịch hẹn nào. Nhấn "+ Thêm lịch hẹn" để tạo mới.</div>';
+        return;
+      }
+      grid.innerHTML = '';
+      _schedules.forEach((s, i) => {
+        const card = document.createElement('div');
+        card.className = 'sched-card';
+        
+        // Vẽ danh sách ngày hoạt động
+        const daysHtml = [1, 2, 3, 4, 5, 6, 7].map(d => {
+          const active = s.days && s.days.includes(d);
+          return `<span class="sched-day-pill ${active ? 'active' : ''}">${DAY_NAMES[d-1]}</span>`;
+        }).join('');
+
+        // Vẽ danh sách hành động điều khiển
+        const actionsHtml = (s.actions || []).map(a => {
+          const match = _writeableNodes.find(n => n.slaveId == a.slave_id && n.nodeName === a.node_name);
+          const slaveName = match ? match.slaveName : `Slave ${a.slave_id}`;
+          
+          let valClass = 'sched-action-val-num';
+          let valText = a.value;
+          if (a.value === 1) {
+            valClass = 'sched-action-val-on';
+            valText = 'BẬT';
+          } else if (a.value === 0) {
+            valClass = 'sched-action-val-off';
+            valText = 'TẮT';
+          }
+          
+          return `
+            <div class="sched-action-item">
+              <span class="sched-action-device">🤖 ${slaveName} ➔ ${a.node_name}</span>
+              <span class="sched-action-value ${valClass}">${valText}</span>
+            </div>
+          `;
+        }).join('');
+
+        const isEnabled = s.enable !== false;
+        
+        card.innerHTML = `
+          <div class="sched-header">
+            <span class="sched-title">
+              ⏰ ${s.name || 'Lịch hẹn chưa đặt tên'}
+            </span>
+            <div class="sched-actions-btns">
+              <label class="switch-btn" title="${isEnabled ? 'Đang bật' : 'Đang tắt'}">
+                <input type="checkbox" ${isEnabled ? 'checked' : ''} onchange="toggleSchedEnable(${i}, this.checked)" />
+                <span class="switch-slider"></span>
+              </label>
+              <button class="bt" title="Chỉnh sửa" onclick="editSchedule(${i})" style="color:var(--ac); font-size:15px; padding:2px 6px;">✏️</button>
+              <button class="bt" title="Xóa" onclick="deleteSchedule(${i})" style="color:var(--err); font-size:15px; padding:2px 6px;">🗑️</button>
+            </div>
+          </div>
+          <div class="sched-body">
+            <div class="sched-time-row">
+              <div class="sched-time-box">
+                <span class="sched-time-label">Giờ BẬT (ON)</span>
+                <span class="sched-time-value on">🟢 ${s.on_time || '00:00'}</span>
+              </div>
+              <div class="sched-divider"></div>
+              <div class="sched-time-box">
+                <span class="sched-time-label">Giờ TẮT (OFF)</span>
+                <span class="sched-time-value off">🔴 ${s.off_time || '00:00'}</span>
+              </div>
+            </div>
+            
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              <span style="font-size:11px; font-weight:700; color:var(--tx2); text-transform:uppercase;">Ngày hoạt động:</span>
+              <div class="sched-days">
+                ${daysHtml}
+              </div>
+            </div>
+            
+            <div style="display:flex; flex-direction:column; gap:6px; margin-top:4px;">
+              <span style="font-size:11px; font-weight:700; color:var(--tx2); text-transform:uppercase;">Thiết bị điều khiển:</span>
+              <div class="sched-action-list">
+                ${actionsHtml || '<div style="color:var(--txl); font-size:12px; font-style:italic;">Không có hành động nào</div>'}
+              </div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    async function toggleSchedEnable(idx, checked) {
+      _schedules[idx].enable = checked;
+      try {
+        const r = await fetch('/api/schedule', {
+          method: 'POST',
+          headers: { ...ah(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ schedules: _schedules })
+        });
+        const res = await r.json();
+        if (res.success) {
+          toast('Đã ' + (checked ? 'kích hoạt' : 'vô hiệu hóa') + ' lịch hẹn!', 'success');
+        } else {
+          toast('Lỗi thay đổi trạng thái: ' + (res.message || ''), 'error');
+          renderSchedules();
+        }
+      } catch(e) {
+        toast('Lỗi kết nối: ' + e.message, 'error');
+        renderSchedules();
+      }
+    }
+
+    function toggleDayBtn(el) {
+      el.classList.toggle('selected');
+    }
+
+    function showAddSchedule() {
+      _editSchedIdx = -1;
+      document.getElementById('schedModalTitle').innerText = 'Thêm lịch hẹn';
+      document.getElementById('schName').value = '';
+      document.getElementById('schEnable').value = '1';
+      document.getElementById('schOnTime').value = '06:00';
+      document.getElementById('schOffTime').value = '18:00';
+      
+      // Chọn tất cả các ngày theo mặc định
+      document.querySelectorAll('#schDays .day-selector-btn').forEach(btn => btn.classList.add('selected'));
+      
+      // Xóa các hành động cũ và tạo hành động trống đầu tiên
+      document.getElementById('schActions').innerHTML = '';
+      addSchedAction();
+      document.getElementById('schedModal').classList.add('active');
+    }
+
+    function editSchedule(idx) {
+      _editSchedIdx = idx;
+      const s = _schedules[idx];
+      document.getElementById('schedModalTitle').innerText = 'Chỉnh sửa lịch hẹn';
+      document.getElementById('schName').value = s.name || '';
+      document.getElementById('schEnable').value = s.enable !== false ? '1' : '0';
+      document.getElementById('schOnTime').value = s.on_time || '06:00';
+      document.getElementById('schOffTime').value = s.off_time || '';
+      
+      // Cấu hình trạng thái các ngày hoạt động
+      const days = s.days || [1, 2, 3, 4, 5, 6, 7];
+      document.querySelectorAll('#schDays .day-selector-btn').forEach(btn => {
+        if (days.includes(parseInt(btn.dataset.day))) {
+          btn.classList.add('selected');
+        } else {
+          btn.classList.remove('selected');
+        }
+      });
+      
+      // Hiển thị danh sách hành động
+      const actDiv = document.getElementById('schActions');
+      actDiv.innerHTML = '';
+      (s.actions || []).forEach(a => addSchedAction(a.slave_id, a.node_name, a.value));
+      if (!(s.actions || []).length) addSchedAction();
+      document.getElementById('schedModal').classList.add('active');
+    }
+
+    function closeSchedModal() {
+      document.getElementById('schedModal').classList.remove('active');
+    }
+
+    function addSchedAction(slaveId, nodeName, value) {
+      const div = document.getElementById('schActions');
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex; gap:8px; align-items:center; background:#f8fafc; padding:8px 12px; border-radius:8px; border:1px solid var(--bdr);';
+      
+      // Kiểm tra xem hành động hiện tại có nằm trong danh sách Node ghi được cấu hình sẵn không
+      let selectValue = 'custom';
+      if (slaveId && nodeName) {
+        const match = _writeableNodes.find(n => n.slaveId == slaveId && n.nodeName === nodeName);
+        if (match) {
+          selectValue = slaveId + ':' + nodeName;
+        }
+      } else if (_writeableNodes.length > 0 && !slaveId) {
+        // Mặc định chọn node đầu tiên nếu tạo mới hành động
+        slaveId = _writeableNodes[0].slaveId;
+        nodeName = _writeableNodes[0].nodeName;
+        selectValue = slaveId + ':' + nodeName;
+      }
+      
+      let optionsHtml = _writeableNodes.map(n => {
+        const val = n.slaveId + ':' + n.nodeName;
+        return `<option value="${val}" ${selectValue === val ? 'selected' : ''}>[ID ${n.slaveId}] ${n.slaveName} ➔ ${n.nodeName}</option>`;
+      }).join('');
+      
+      optionsHtml += `<option value="custom" ${selectValue === 'custom' ? 'selected' : ''}>Tùy chỉnh (Nhập thủ công)...</option>`;
+      
+      const isCustom = selectValue === 'custom';
+      
+      row.innerHTML = `
+        <div style="flex:1; display:flex; flex-direction:column; gap:4px;">
+          <select class="sa-select" onchange="onSchedActionSelectChange(this)" style="width:100%; padding:6px 8px; border:1.5px solid var(--bdr); border-radius:6px; font-size:13px; background:#fff; outline:none; color:var(--tx);">
+            ${optionsHtml}
+          </select>
+          <div class="sa-custom-fields" style="display:${isCustom ? 'flex' : 'none'}; gap:6px; margin-top:4px;">
+            <input type="number" class="sa-sid" placeholder="Slave ID" value="${slaveId||''}" style="width:70px; padding:6px 8px; border:1.5px solid var(--bdr); border-radius:6px; font-size:12px;" />
+            <input type="text" class="sa-node" placeholder="Tên Node" value="${nodeName||''}" style="flex:1; padding:6px 8px; border:1.5px solid var(--bdr); border-radius:6px; font-size:12px;" />
+          </div>
+        </div>
+        <div style="width:90px;">
+          <input type="number" step="any" class="sa-val" placeholder="Giá trị" value="${value!=null?value:1}" style="width:100%; padding:6px 8px; border:1.5px solid var(--bdr); border-radius:6px; font-size:13px;" />
+        </div>
+        <button onclick="this.parentElement.remove()" style="background:none; border:none; cursor:pointer; color:var(--err); font-size:18px; padding:4px;">✕</button>
+      `;
+      div.appendChild(row);
+    }
+
+    function onSchedActionSelectChange(selectEl) {
+      const customFields = selectEl.parentElement.querySelector('.sa-custom-fields');
+      if (selectEl.value === 'custom') {
+        customFields.style.display = 'flex';
+      } else {
+        customFields.style.display = 'none';
+      }
+    }
+
+    async function saveSchedule() {
+      const name = document.getElementById('schName').value.trim();
+      if (!name) { toast('Vui lòng nhập tên lịch hẹn', 'error'); return; }
+      const enable = document.getElementById('schEnable').value === '1';
+      const onTime = document.getElementById('schOnTime').value;
+      const offTime = document.getElementById('schOffTime').value;
+      if (!onTime) { toast('Vui lòng chọn giờ BẬT', 'error'); return; }
+      if (!offTime) { toast('Vui lòng chọn giờ TẮT', 'error'); return; }
+
+      // Thu thập các ngày được chọn
+      const days = [];
+      document.querySelectorAll('#schDays .day-selector-btn.selected').forEach(btn => {
+        days.push(parseInt(btn.dataset.day));
+      });
+      if (!days.length) { toast('Vui lòng chọn ít nhất một ngày hoạt động', 'error'); return; }
+
+      // Thu thập các hành động điều khiển
+      const actions = [];
+      document.querySelectorAll('#schActions > div').forEach(row => {
+        const selectEl = row.querySelector('.sa-select');
+        let sid, nodeName;
+        
+        if (selectEl.value === 'custom') {
+          sid = parseInt(row.querySelector('.sa-sid').value);
+          nodeName = row.querySelector('.sa-node').value.trim();
+        } else {
+          const [s, n] = selectEl.value.split(':');
+          sid = parseInt(s);
+          nodeName = n;
+        }
+        
+        const val = parseFloat(row.querySelector('.sa-val').value);
+        if (!isNaN(sid) && nodeName && !isNaN(val)) {
+          actions.push({ slave_id: sid, node_name: nodeName, value: val });
+        }
+      });
+      if (!actions.length) { toast('Vui lòng thêm ít nhất một hành động điều khiển hợp lệ', 'error'); return; }
+
+      const rule = {
+        id: _editSchedIdx >= 0 ? (_schedules[_editSchedIdx].id || _editSchedIdx + 1) : (_schedules.length + 1),
+        name, enable, days,
+        on_time: onTime,
+        off_time: offTime || '00:00',
+        actions
+      };
+
+      if (_editSchedIdx >= 0) {
+        _schedules[_editSchedIdx] = rule;
+      } else {
+        _schedules.push(rule);
+      }
+
+      // Lưu cấu hình xuống Gateway ESP32
+      try {
+        const r = await fetch('/api/schedule', {
+          method: 'POST',
+          headers: { ...ah(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ schedules: _schedules })
+        });
+        const res = await r.json();
+        if (res.success) {
+          toast('Đã lưu lịch hẹn thành công!', 'success');
+          closeSchedModal();
+          renderSchedules();
+        } else {
+          toast('Lưu thất bại: ' + (res.message || ''), 'error');
+        }
+      } catch(e) {
+        toast('Lỗi khi lưu: ' + e.message, 'error');
+      }
+    }
+
+    async function deleteSchedule(idx) {
+      if (!confirm('Bạn có chắc chắn muốn xóa lịch hẹn "' + (_schedules[idx].name || '') + '"?')) return;
+      _schedules.splice(idx, 1);
+      // Đánh lại số ID
+      _schedules.forEach((s, i) => s.id = i + 1);
+      try {
+        await fetch('/api/schedule', {
+          method: 'POST',
+          headers: { ...ah(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ schedules: _schedules })
+        });
+        toast('Đã xóa lịch hẹn thành công!', 'success');
+        renderSchedules();
+      } catch(e) {
+        toast('Lỗi khi xóa: ' + e.message, 'error');
+      }
+    }
+  </script>
+</body>
+
+</html>

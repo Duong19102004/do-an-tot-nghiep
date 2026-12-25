@@ -1,0 +1,53 @@
+[
+  {
+    "id": 1,
+    "name": "Slave_Phong1",
+    "desc": "Tu dien phan phoi - Phong 1",
+    "enable": 1,
+    "protocol": "MB_RTU",
+    "port1": "Serial2",
+    "port2": 1,
+    "port3": 9600,
+    "port4": "",
+    "port5": "-",
+    "port6": "8N1",
+    "response_timeout": 2000,
+    "delay_between_poll": 20,
+    "max_block": 60,
+    "preco_time": 500
+  },
+  {
+    "id": 2,
+    "name": "Slave_Phong2",
+    "desc": "Phan xuong san xuat - Phong 2",
+    "enable": 1,
+    "protocol": "MB_RTU",
+    "port1": "Serial2",
+    "port2": 2,
+    "port3": 9600,
+    "port4": "",
+    "port5": "-",
+    "port6": "8N1",
+    "response_timeout": 2000,
+    "delay_between_poll": 20,
+    "max_block": 60,
+    "preco_time": 500
+  },
+  {
+    "id": 3,
+    "name": "Slave_Phong3",
+    "desc": "Kho hang hoa - Phong 3",
+    "enable": 1,
+    "protocol": "MB_RTU",
+    "port1": "Serial2",
+    "port2": 3,
+    "port3": 9600,
+    "port4": "",
+    "port5": "-",
+    "port6": "8N1",
+    "response_timeout": 2000,
+    "delay_between_poll": 20,
+    "max_block": 60,
+    "preco_time": 500
+  }
+]

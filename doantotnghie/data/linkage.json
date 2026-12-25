@@ -1,0 +1,302 @@
+{
+  "report_interval": 2000,
+  "rules": [
+    {
+      "id": 1,
+      "name": "KhoP3_ChongAmMoc",
+      "enable": true,
+      "cond_node": "Humidity2",
+      "cond_op": ">",
+      "cond_value": 75.0,
+      "periodic_enable": false,
+      "interval_ms": 10000,
+      "actions": [
+        {
+          "slave_id": 3,
+          "node_name": "Coil_2",
+          "value": 1,
+          "enable": true
+        }
+      ],
+      "alert_enable": true,
+      "alert_topic": "modbus/alert",
+      "alert_payload": "{\"alarm\":\"high_humidity\",\"room\":\"Kho_P3\"}"
+    },
+    {
+      "id": 2,
+      "name": "KhoP3_BaoChayKhoi",
+      "enable": true,
+      "cond_node": "Gas_2",
+      "cond_op": ">",
+      "cond_value": 2000.0,
+      "periodic_enable": false,
+      "interval_ms": 10000,
+      "actions": [
+        {
+          "slave_id": 3,
+          "node_name": "Coil_2",
+          "value": 0,
+          "enable": true
+        },
+        {
+          "slave_id": 3,
+          "node_name": "Buzzer_2",
+          "value": 1,
+          "enable": true
+        }
+      ],
+      "alert_enable": true,
+      "alert_topic": "modbus/alert",
+      "alert_payload": "{\"alarm\":\"fire_smoke_alert\",\"room\":\"Kho_P3\",\"level\":\"CRITICAL\"}"
+    },
+    {
+      "id": 3,
+      "name": "KhoP3_TatCoiAnToan",
+      "enable": true,
+      "cond_node": "Gas_2",
+      "cond_op": "<=",
+      "cond_value": 1800.0,
+      "periodic_enable": false,
+      "interval_ms": 10000,
+      "actions": [
+        {
+          "slave_id": 3,
+          "node_name": "Buzzer_2",
+          "value": 0,
+          "enable": true
+        }
+      ],
+      "alert_enable": false,
+      "alert_topic": "",
+      "alert_payload": ""
+    },
+    {
+      "id": 4,
+      "name": "KhoP3_QuaNhiet",
+      "enable": true,
+      "cond_node": "Temperature2",
+      "cond_op": ">",
+      "cond_value": 40.0,
+      "periodic_enable": false,
+      "interval_ms": 10000,
+      "actions": [
+        {
+          "slave_id": 3,
+          "node_name": "Coil_2",
+          "value": 1,
+          "enable": true
+        }
+      ],
+      "alert_enable": true,
+      "alert_topic": "modbus/alert",
+      "alert_payload": "{\"alarm\":\"over_temp\",\"room\":\"Kho_P3\"}"
+    },
+    {
+      "id": 5,
+      "name": "XuongP2_LamMat",
+      "enable": true,
+      "cond_node": "Temperature1",
+      "cond_op": ">",
+      "cond_value": 32.0,
+      "periodic_enable": false,
+      "interval_ms": 10000,
+      "actions": [
+        {
+          "slave_id": 2,
+          "node_name": "Coil_1",
+          "value": 1,
+          "enable": true
+        }
+      ],
+      "alert_enable": true,
+      "alert_topic": "modbus/alert",
+      "alert_payload": "{\"alarm\":\"high_temp\",\"room\":\"Xuong_P2\"}"
+    },
+    {
+      "id": 6,
+      "name": "XuongP2_BaoChayGas",
+      "enable": true,
+      "cond_node": "Gas_1",
+      "cond_op": ">",
+      "cond_value": 2000.0,
+      "periodic_enable": false,
+      "interval_ms": 10000,
+      "actions": [
+        {
+          "slave_id": 2,
+          "node_name": "Coil_1",
+          "value": 0,
+          "enable": true
+        },
+        {
+          "slave_id": 2,
+          "node_name": "Buzzer_1",
+          "value": 1,
+          "enable": true
+        }
+      ],
+      "alert_enable": true,
+      "alert_topic": "modbus/alert",
+      "alert_payload": "{\"alarm\":\"fire_smoke_alert\",\"room\":\"Xuong_P2\",\"level\":\"CRITICAL\"}"
+    },
+    {
+      "id": 7,
+      "name": "XuongP2_TatCoiAnToan",
+      "enable": true,
+      "cond_node": "Gas_1",
+      "cond_op": "<=",
+      "cond_value": 1800.0,
+      "periodic_enable": false,
+      "interval_ms": 10000,
+      "actions": [
+        {
+          "slave_id": 2,
+          "node_name": "Buzzer_1",
+          "value": 0,
+          "enable": true
+        }
+      ],
+      "alert_enable": false,
+      "alert_topic": "",
+      "alert_payload": ""
+    },
+    {
+      "id": 8,
+      "name": "XuongP2_TatQuatKhiMat",
+      "enable": true,
+      "cond_node": "Temperature1",
+      "cond_op": "<=",
+      "cond_value": 28.0,
+      "periodic_enable": false,
+      "interval_ms": 10000,
+      "actions": [
+        {
+          "slave_id": 2,
+          "node_name": "Coil_1",
+          "value": 0,
+          "enable": true
+        }
+      ],
+      "alert_enable": false,
+      "alert_topic": "",
+      "alert_payload": ""
+    },
+    {
+      "id": 9,
+      "name": "TuDienP1_QuaTaiDong",
+      "enable": true,
+      "cond_node": "Current",
+      "cond_op": ">",
+      "cond_value": 5.0,
+      "periodic_enable": false,
+      "interval_ms": 10000,
+      "actions": [
+        {
+          "slave_id": 1,
+          "node_name": "Coil_0",
+          "value": 0,
+          "enable": true
+        },
+        {
+          "slave_id": 1,
+          "node_name": "Buzzer_0",
+          "value": 1,
+          "enable": true
+        }
+      ],
+      "alert_enable": true,
+      "alert_topic": "modbus/alert",
+      "alert_payload": "{\"alarm\":\"over_current\",\"room\":\"TuDien_P1\",\"level\":\"CRITICAL\"}"
+    },
+    {
+      "id": 10,
+      "name": "TuDienP1_QuaNhiet",
+      "enable": true,
+      "cond_node": "Temperature",
+      "cond_op": ">",
+      "cond_value": 45.0,
+      "periodic_enable": false,
+      "interval_ms": 10000,
+      "actions": [
+        {
+          "slave_id": 1,
+          "node_name": "Coil_0",
+          "value": 1,
+          "enable": true
+        }
+      ],
+      "alert_enable": true,
+      "alert_topic": "modbus/alert",
+      "alert_payload": "{\"alarm\":\"over_temp\",\"room\":\"TuDien_P1\"}"
+    },
+    {
+      "id": 11,
+      "name": "TuDienP1_BaoChayKhoi",
+      "enable": true,
+      "cond_node": "Gas_0",
+      "cond_op": ">",
+      "cond_value": 2000.0,
+      "periodic_enable": false,
+      "interval_ms": 10000,
+      "actions": [
+        {
+          "slave_id": 1,
+          "node_name": "Coil_0",
+          "value": 0,
+          "enable": true
+        },
+        {
+          "slave_id": 1,
+          "node_name": "Buzzer_0",
+          "value": 1,
+          "enable": true
+        }
+      ],
+      "alert_enable": true,
+      "alert_topic": "modbus/alert",
+      "alert_payload": "{\"alarm\":\"fire_smoke_alert\",\"room\":\"TuDien_P1\",\"level\":\"CRITICAL\"}"
+    },
+    {
+      "id": 12,
+      "name": "TuDienP1_TatCoiAnToan",
+      "enable": true,
+      "cond_node": "Gas_0",
+      "cond_op": "<=",
+      "cond_value": 1800.0,
+      "periodic_enable": false,
+      "interval_ms": 10000,
+      "actions": [
+        {
+          "slave_id": 1,
+          "node_name": "Buzzer_0",
+          "value": 0,
+          "enable": true
+        }
+      ],
+      "alert_enable": false,
+      "alert_topic": "",
+      "alert_payload": ""
+    },
+    {
+      "id": 13,
+      "name": "TuDienP1_TatQuatKhiNguoi",
+      "enable": true,
+      "cond_node": "Temperature",
+      "cond_op": "<=",
+      "cond_value": 38.0,
+      "periodic_enable": false,
+      "interval_ms": 10000,
+      "actions": [
+        {
+          "slave_id": 1,
+          "node_name": "Coil_0",
+          "value": 0,
+          "enable": true
+        }
+      ],
+      "alert_enable": false,
+      "alert_topic": "",
+      "alert_payload": ""
+    }
+  ]
+}

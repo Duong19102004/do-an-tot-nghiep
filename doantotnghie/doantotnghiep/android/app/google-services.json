@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "686443648057",
+    "project_id": "doantotnghiep-90b4b",
+    "storage_bucket": "doantotnghiep-90b4b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:686443648057:android:0a6fdaa31d9bd6d5c4e9e8",
+        "android_client_info": {
+          "package_name": "com.example.doantotnghiep"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBTqQESzZ8XFdsH6mm6hM-08NhwA6VFXVU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
